@@ -1,3 +1,4 @@
+import { filterDesigns } from './lib/filterDesigns.js'
 import { useEffect, useMemo, useState } from 'react'
 import AdminDashboard from './AdminDashboard.jsx'
 import { appwriteConfigured, createCashfreeOrder, claimFreeTemplate, getCurrentUser, listMyOrders, listWeddingRsvps, listWeddingTemplates, loadPublicWedding, loadWeddingProject, loginAccount, logoutAccount, publishWedding, registerAccount, saveWeddingProject, submitWeddingRsvp, uploadWeddingImage, verifyCashfreePayment } from './lib/appwrite'
@@ -20,18 +21,7 @@ const seedTemplates = [
   {id:'viren-yukti',name:'Viren & Yukti',style:'Royal Floral',religion:'Hindu',price:2999,tags:['Signature','Animated'],palette:'Antique Gold · Peach · Ivory',image:'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1000&q=85',desc:'An ornate, storybook wedding invitation with floating petals, golden frames and graceful scroll reveals.',accent:'#b77b24'},
  {id:'shubh-vivaah',name:'Shubh Vivaah',style:'Royal Hindi',religion:'Hindu',price:2999,tags:['New','Animated'],palette:'Deep Maroon · Antique Gold · Cream',image:'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1000&q=85',desc:'A Hindi wedding experience with a traditional temple entrance, an unfolding invitation, celebration carousel and venue directions.',accent:'#7a1e2b'},
 ]
-function filterDesigns(templates, category, style, query, sort) {
-  const words = query.toLowerCase().trim().split(/\s+/)
-  const list = templates.filter(t => {
-    if (category !== 'All templates' && t.religion !== category) return false
-    if (style !== 'All styles' && t.style !== style) return false
-    const details = [t.name, t.religion, t.style, t.palette, t.tags].flat().join(' ').toLowerCase()
-    return words.every(word => details.includes(word))
-  })
-  if (sort === 'Price: low to high') list.sort((a,b) => a.price - b.price)
-  if (sort === 'Price: high to low') list.sort((a,b) => b.price - a.price)
-  return list
-}
+
 const faqs=[
  ['What do I receive after buying a template?','You will be able to personalize your wedding website with your names, dates, event details, photos, venue links and RSVP information.'],
  ['Can I edit the website after sharing it?','Yes. Your wedding details can be updated after publishing, so guests always see the latest information.'],
