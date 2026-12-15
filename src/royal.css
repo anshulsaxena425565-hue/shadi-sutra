@@ -1,0 +1,63 @@
+/* Jaipur storefront */
+.app{--rust:#941739;--wine:#75132a;--line:#e7cda8;background:#fff8e9}
+.app .topbar{background:#fff8e9;border-bottom:3px double #bd873b;padding-inline:5%}
+.topbar .logo{color:#72142a;font-size:28px}
+.topbar .logo-symbol{background:#871332;color:#ffda87;outline:1px solid #b88535;outline-offset:2px}
+.topbar .logo small{font-size:9px;color:#80472e}
+.topbar .nav-primary,.app .btn-primary{border-radius:6px;background:#901434;color:#fff7de}
+.topbar .nav-menu button:hover,.topbar .account-btn:hover{color:#a91542;text-decoration:underline;text-underline-offset:6px}
+.darbar{display:grid;grid-template-columns:45% 55%;background:#730d29;color:#fff6dc}
+.darbar-copy{display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;text-align:center;padding:clamp(44px,4vw,85px) 6%;background:radial-gradient(ellipse,#a11736 5%,transparent 90%),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='64'%3E%3Cpath fill='none' stroke='%23ffbb6022' d='M22 0Q22 20 0 32Q22 44 22 64Q22 44 44 32Q22 20 22 0Z M22 20Q8 35 22 40Q36 35 22 20Z'/%3E%3C/svg%3E")}
+.darbar-copy:before{content:'';position:absolute;inset:14px;border:1px solid #efbc6199;outline:1px solid #efbc6155;outline-offset:5px;border-radius:36px 4px;pointer-events:none}
+.ashirvad,.kamal{display:flex;align-items:center;gap:15px;color:#ffcf75;font:clamp(19px,1.6vw,28px) 'Tiro Devanagari Hindi',serif}
+.ashirvad:before,.ashirvad:after,.kamal:before,.kamal:after{content:'';width:clamp(36px,5vw,94px);height:1px;background:linear-gradient(90deg,transparent,#ffc468,transparent)}
+.darbar-copy h1{font:500 clamp(52px,5.65vw,122px)/1.1 'Playfair Display',Georgia,serif;letter-spacing:-.045em;color:#fff6df;margin:16px 0 0}
+.darbar-copy h1 em{font-family:Georgia,serif;font-weight:400;color:#ffcf73}
+.darbar-copy p{font-size:clamp(15px,1.16vw,21px);line-height:1.65;max-width:26em;margin:20px auto 26px;color:#ffeacf}
+.darbar-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.darbar-actions button{border:1px solid #f5bc68;border-radius:6px;padding:14px 18px;display:flex;align-items:center;justify-content:center;gap:10px;font:600 14px 'DM Sans',sans-serif;color:#fff3d9;transition:background .2s}
+.darbar-actions button:first-child{background:linear-gradient(120deg,#ffdc88,#ffb342);color:#571020}
+.darbar-actions button:hover{background:#fff2c4;color:#721331}
+.kamal{margin-top:22px;font-size:18px}
+.jharokha{position:relative;overflow:hidden;min-height:36.66vw}
+.jharokha img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 25%;transition:transform .8s ease}
+.jharokha:focus-visible{outline:4px solid white;outline-offset:-7px;z-index:1}
+.parampara{background:#064746;color:#ffefc7;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;padding:15px 3%;border-block:4px double #e3ab52}
+.parampara button{font:500 clamp(17px,1.4vw,26px) 'Playfair Display',Georgia,serif;padding:6px 2.8vw;position:relative}
+.parampara button+button:before{content:'✦';position:absolute;left:-5px;top:50%;transform:translateY(-50%);color:#ffb943;font-size:13px}
+.parampara button:hover{color:#ffbf58}
+.app .home-shop,.app .shop-page{padding-top:58px}
+.app .home-shop h2,.app .shop-title h1,.app .product-info h3,.app .feature-copy h2{color:#71112d}
+.app .home-shop h2 em,.app .shop-title h1 em{color:#ab461b}
+.app .product-image{border-radius:120px 120px 5px 5px;border:2px solid #bc8b43;outline:1px solid #bc8b43;outline-offset:4px}
+.app .product-image .heart,.app .product-image .product-tag{top:auto;bottom:14px}
+.app .feature-band{background:#ffe4bf}
+.app .footer{background:#063d3d}
+.theme-jaipur .royal-couple{width:100%;max-height:55vh;object-fit:cover;object-position:center 28%}
+.theme-jaipur .wp-hero{background:#810f2e!important;outline:4px double #eebb68;outline-offset:-13px;padding:46px 24px}
+.theme-jaipur .wp-top,.theme-jaipur .wp-end{background:#064746;color:#ffdf9c}
+.theme-jaipur .wp-hero h2{color:#ffdb90}
+@media(prefers-reduced-motion:no-preference){
+ .jharokha:hover img{transform:scale(1.035)}
+ .darbar-copy>*{animation:revealInvite .7s ease-out both}
+ @keyframes revealInvite{from{opacity:0;transform:translateY(10px)}}
+}
+@media(max-width:1100px){.darbar-actions button{padding:12px;font-size:13px}.darbar-copy p{margin:12px 0 20px}.kamal{display:none}}
+@media(max-width:900px){
+ .darbar{grid-template-columns:100%}
+ .jharokha{grid-row:1;min-height:0;aspect-ratio:3/2;width:100%;max-height:48vh}
+ .darbar-copy{padding:36px 7% 40px}
+ .darbar-copy h1{font-size:clamp(44px,10vw,62px);margin-top:9px}
+ .parampara button{padding:9px 14px;font-size:16px}
+ .parampara{padding:8px}
+ .app .topbar .logo{font-size:23px}
+ .topbar .logo small{font-size:8px}
+}
+@media(max-width:480px){
+ .darbar-actions{gap:7px;width:100%}
+ .darbar-actions button{font-size:12px;gap:5px;padding:13px 8px}
+ .darbar-copy p{font-size:14px;max-width:310px}
+ .parampara button{font:500 13px 'DM Sans',sans-serif;padding:11px 8px}
+ .parampara button+button:before{font-size:8px;left:-3px}
+ .app .home-shop{padding-top:38px}
+}
