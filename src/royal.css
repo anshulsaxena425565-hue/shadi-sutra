@@ -223,3 +223,7 @@
  .app .filter-row select{min-width:0;width:46%;padding:9px;font-size:13px}
  .app .steps-grid{grid-template-columns:1fr}
 }
+.app .product-image[data-design="viren-yukti"],.app .template-modal[data-design="viren-yukti"]>img{background:radial-gradient(ellipse,#c18c44,#561f17 65%,#2f0d14)}
+.app .product-image[data-design="viren-yukti"] img,.app .template-modal[data-design="viren-yukti"]>img{object-fit:contain;padding:12%}
+.app .preview-shell:has(.vy-invite-frame){max-height:none;overflow:hidden}
+.app .demo-toolbar-actions a{text-decoration:none}

@@ -3,3 +3,5 @@ dist/
 .env*
 !.env.example
 *.tar.gz
+.invite-cache/
+public/templates/viren-yukti/
