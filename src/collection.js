@@ -5,7 +5,7 @@ import print1 from './print1.webp'
 import print2 from './print2.webp'
 import print3 from './print3.webp'
 import print4 from './print4.webp'
-import print5 from './print5.webp'
+import ivoryGate from './ivory/gate.webp'
 import print6 from './print6.webp'
 import print7 from './print7.webp'
 import palace from './palace.webp'
@@ -17,7 +17,7 @@ export const seedTemplates = [
  {id:'jaipur',name:'The Jaipur Edit',style:'Royal',religion:'Hindu',price:2999,tags:['Premium'],palette:'Ruby · Peacock · Gold',image:palace,desc:'Inspired by palace courtyards, jharokhas and the romance of Rajasthan.',accent:'#a6533c'},
  {id:'meenakshi',name:'Meenakshi',style:'Traditional',religion:'South Indian',price:2499,tags:['New'],palette:'Banana Leaf · Vermilion',image:print3,desc:'Temple-inspired motifs, jasmine details and a rich South Indian colour story.',accent:'#8d6b3f'},
  {id:'laavan',name:'Laavan',style:'Vibrant',religion:'Sikh',price:2699,tags:['Festive'],palette:'Marigold · Crimson',image:print4,desc:'A joyful, colourful celebration inspired by Punjabi festivities and family.',accent:'#b45b32'},
- {id:'satrangi',name:'Satrangi',style:'Vibrant',religion:'Hindu',price:2299,tags:[],palette:'Fuchsia · Saffron',image:print5,desc:'Playful colour, joyful illustrations and a big-hearted festive mood.',accent:'#a34b64'},
+ {id:'satrangi',name:'Ivory Courtyard',style:'Royal',religion:'Hindu',price:2299,tags:['New','Interactive','Traditional'],palette:'Ivory · Rosewood · Antique Gold',image:ivoryGate,desc:'Open the haveli doors to a lotus courtyard, floral family portraits, a celebration diary and your wedding memories.',accent:'#702740'},
  {id:'everafter',name:'Ever After',style:'Minimal',religion:'Christian',price:2799,tags:['Modern'],palette:'Ivory · Dusty Blue',image:print6,desc:'A clean editorial design with romantic florals and understated elegance.',accent:'#71818a'},
  {id:'sunehri',name:'Sunehri Shaam',style:'Royal',religion:'Hindu',price:3199,tags:['Premium'],palette:'Midnight · Gold',image:print7,desc:'A candlelit, jewel-toned invitation for an evening that deserves a little drama.',accent:'#927044'},
   {id:'viren-yukti',name:'Viren & Yukti',style:'Royal Floral',religion:'Hindu',price:2999,tags:['Signature','Animated'],palette:'Antique Gold · Peach · Ivory',image:import.meta.env.BASE_URL+'templates/viren-yukti/assets/ganesh-ji.webp',desc:'Open the golden gates to a Ganesha blessing, a floating garden, a musical invitation and a scratch-to-reveal wedding date.',accent:'#b77b24'},

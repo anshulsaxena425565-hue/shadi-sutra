@@ -6,7 +6,10 @@ import './styles.css'
 const root = ReactDOM.createRoot(document.getElementById('root'))
 const isAdminRoute = window.location.pathname.replace(/\/+$/, '').endsWith('/admin')
 
-if (window.location.pathname.replace(/\/+$/, '').endsWith('/templates/gulabi-mahal')) {
+if (window.location.pathname.replace(/\/+$/, '').endsWith('/templates/ivory-courtyard')) {
+  document.title = 'Aadhya & Vihaan · Ivory Courtyard | ShaadiSutra'
+  import('./ivory/Ivory.jsx').then(({default:Ivory})=>root.render(<Ivory/>))
+} else if (window.location.pathname.replace(/\/+$/, '').endsWith('/templates/gulabi-mahal')) {
   document.title = 'Ishani & Kabir · Gulabi Mahal | ShaadiSutra'
   import('./gulabi/Gulabi.jsx').then(({default:Gulabi})=>root.render(<Gulabi full/>))
 } else if (isAdminRoute) {

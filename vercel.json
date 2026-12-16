@@ -1,6 +1,10 @@
 {
   "rewrites": [
     {
+      "source": "/templates/ivory-courtyard",
+      "destination": "/index.html"
+    },
+    {
       "source": "/admin",
       "destination": "/index.html"
     },
