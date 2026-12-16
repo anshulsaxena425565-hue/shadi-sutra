@@ -1,0 +1,32 @@
+.studioDesk{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh;background:#faf6ef;color:#382621;font:15px/1.5 'DM Sans',sans-serif}
+.studioDesk aside{padding:36px 20px;background:linear-gradient(160deg,#56122a,#330d20);color:#fff1d4}
+.deskLogo,.studioDesk h1,.studioDesk h2,.studioDesk strong{font:500 28px/1.25 'Playfair Display',serif;letter-spacing:0;margin:0 0 12px}
+.studioDesk h1{font-size:clamp(30px,4vw,46px)}
+.studioDesk small{font:600 11px 'DM Sans';letter-spacing:.12em;text-transform:uppercase}
+.studioDesk nav{display:grid;gap:6px;margin:32px 0}
+.studioDesk button,.studioDesk a{display:inline-flex;align-items:center;gap:8px;font:500 14px 'DM Sans';color:inherit;padding:11px 14px;background:white;border:1px solid #e6d6c6;border-radius:9px;cursor:pointer;text-decoration:none}
+.studioDesk aside :is(button,a){background:transparent;border-color:transparent}
+.studioDesk aside button[aria-pressed=true],.studioDesk aside button:hover{background:#fff2d81f;color:#ffd996}
+.studioDesk main{width:100%;max-width:1240px;margin:auto;margin-top:0;padding:38px 5%}
+.studioDesk header,.deskTools{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.studioDesk header{justify-content:space-between}
+.studioDesk main button:hover,.studioDesk .deskSave{color:white;background:#861c3e}
+.studioDesk button:disabled{opacity:.55;cursor:default}
+.studioDesk p{margin:14px 0}
+.studioDesk .deskNotice{background:#f7e7ca;color:#683c1c;padding:14px 18px;border-radius:10px;margin:18px 0 24px}
+.deskStats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.studioDesk section,.deskStats button{background:white;border:1px solid #ecdfd1;border-radius:15px;padding:22px;margin-bottom:14px}
+.deskStats button{display:block;text-align:left}
+.deskStats strong{display:block;margin:10px 0 0;font-size:36px}
+.studioDesk .deskHero{background:linear-gradient(90deg,#042f30 10%,#06403cda 56%,#06272c33),url('./palace.webp') center/cover;color:white;padding:36px}
+.deskHero h2{margin-top:16px;font-size:34px;color:#fff1c9}
+.deskHero p{max-width:410px}
+.deskHero button{color:#661634;margin:5px 5px 0 0}
+.deskRow{display:grid;grid-template-columns:105px minmax(0,1fr);gap:24px}
+.deskRow img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:8px}
+.deskInputs{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.studioDesk label{display:block;font-size:13px;font-weight:600;margin:10px 0}
+.studioDesk input:not([type=checkbox]),.studioDesk textarea,.studioDesk select{display:block;border:1px solid #d9caba;border-radius:8px;padding:10px;width:100%;min-width:0;background:white;color:#36251c;font:400 16px 'DM Sans';margin:4px 0}
+.deskTools input[type=search],.studioDesk .deskTools select{width:auto;max-width:100%}
+.studioDesk input{accent-color:#861c3e}
+@media(max-width:940px){.studioDesk{display:block}.studioDesk aside{padding:14px}.studioDesk nav{display:flex;overflow:auto;margin:10px 0}.studioDesk nav button{white-space:nowrap}.studioDesk aside>a{position:absolute;top:16px;right:10px}.deskStats{grid-template-columns:1fr 1fr}.deskLogo{font-size:21px}.studioDesk main{padding:20px 4%}.deskRow{grid-template-columns:64px minmax(0,1fr);gap:12px}.studioDesk section,.deskStats button{padding:14px}.deskInputs{display:block}}

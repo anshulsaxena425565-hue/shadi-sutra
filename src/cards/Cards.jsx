@@ -4,19 +4,9 @@ import {image,fonts,paint,download} from './render'
 import sample from '../gulabi/moment3.webp'
 import './cards.css'
 
-const art=import.meta.glob('./*.webp',{eager:true,import:'default'})
-const designs=[
- ['w0','Raj Mahal','Wedding',199,'#66182a',315,901,680],
- ['w1','Gulabi Bagh','Wedding',149,'#731940',227,878,605],
- ['f2','Sunehri','Photo',299,'#762539',326,1190,540],
- ['w3','Mehndi Ki Raat','Mehndi',149,'#863044',274,1150,665],
- ['f0','Phoolon Ka Aangan','Mehndi',99,'#284e40',270,850,675],
- ['f3','Genda & Gulab','Photo',249,'#772c41',305,1190,625],
- ['w2','Noor','Wedding',149,'#533329',252,945,697],
- ['f1','Haldi Dhoop','Haldi',99,'#783719',204,900,704]
-].map(([id,name,type,price,ink,top,bottom,width])=>({id,name,type,price,ink,top,bottom,width,photo:type==='Photo',src:art['./'+id+'.webp']}))
-designs.unshift({id:'rajwada',name:'Rajwada',type:'Full PDF',price:499,ink:'#711933',suite:true,src:art['./r0.webp'],frames:[0,1,2,3].map(i=>art['./r'+i+'.webp'])})
-designs.unshift({id:'kamal',name:'Kamal Bagh',type:'Full PDF',price:499,ink:'#852949',suite:true,lotus:true,src:art['./k0.webp'],frames:[0,1,2,3].map(i=>art['./k'+i+'.webp'])})
+import {cardDesigns} from './designs'
+import {settings,catalogue,base} from '../lib/studio'
+const designs=catalogue(cardDesigns,import.meta.env.VITE_APPWRITE_PROJECT_ID?base:settings()).filter(d=>!d.hidden)
 const titles={'Full PDF':'The wedding of',Wedding:'The wedding of',Photo:'The wedding of',Mehndi:'Mehndi celebration',Haldi:'Haldi ceremony'}
 const defaults={...suiteDefaults,host:'Together with their families',first:'Aarav',second:'Ananya',date:'2027-02-19',time:'17:30',venue:'The Leela Palace',address:'Lake Pichola, Udaipur',note:'Join us with your blessings',zoom:1,x:.5,y:.5}
 const fields=[['host','Opening line',46],['title','Occasion',34],['first','First name',26],['second','Second name (optional)',26],['date','Date'],['time','Time'],['venue','Venue',42],['address','Address',55],['note','Closing line',45]]
@@ -36,8 +26,13 @@ function Preview({design,data,photo,side=0,large=false,onReady}){
 }
 export default function Cards(){
  const [filter,select]=useState('All'),[design,choose]=useState(null),[side,flip]=useState(0)
- const [data,set]=useState(defaults),[photo,upload]=useState(null),[ready,loaded]=useState(null)
+ const [data,set]=useState(()=>{try{
+ const saved=JSON.parse(localStorage.getItem('ss-card-v1'))
+ return saved?.events?.length===defaults.events.length?{...defaults,...saved}:defaults
+ }catch{return defaults}}),[photo,upload]=useState(null),[ready,loaded]=useState(null)
  const [busy,wait]=useState(false),[error,warn]=useState('')
+ const [storageError,report]=useState(false)
+ useEffect(()=>{if(design)try{localStorage.setItem('ss-card-v1',JSON.stringify({...data,x:.5,y:.5,zoom:1}));report(false)}catch{report(true)}},[data,design])
  const change=patch=>set(old=>({...old,...patch}))
  function open(d){
    choose(d);flip(0);loaded(null);warn('')
@@ -73,9 +68,10 @@ export default function Cards(){
    <header><small>✦　 SHAADISUTRA STATIONERY　 ✦</small><h1>PDF &amp; Image Cards</h1>
    <p>Choose a design, add your details and download your invitation.</p>{notice}</header>
    <div className="paperBar">{['All','Full PDF','Wedding','Photo','Mehndi','Haldi'].map(t=><button key={t} aria-pressed={filter===t} onClick={()=>select(t)}>{t==='Mehndi'?'Mehendi':t}</button>)}</div>
+   {!designs.some(d=>filter==='All'||filter===d.type||(['Wedding','Mehndi','Haldi'].includes(filter)&&d.suite))&&<p style={{textAlign:'center'}}>No cards in this category. Choose All to see available designs.</p>}
    <div className="paperGrid">{designs.filter(d=>filter==='All'||filter===d.type||(['Wedding','Mehndi','Haldi'].includes(filter)&&d.suite)).map(d=><button key={d.id} onClick={()=>open(d)}>
      <Preview design={d} data={{...defaults,title:titles[d.type]}}/>
-     <strong>{d.name} <b>₹{d.price}</b></strong>
+     <strong>{d.name} <b>{d.price?'₹'+d.price:'Free'}</b></strong>
      <span>{d.suite?'Full PDF · '+pages.length+' pages':d.photo?'Photo · 2 pages':d.type==='Mehndi'?'Mehendi':d.type}　</span><em>Personalise →</em>
    </button>)}</div>
  </div>
@@ -88,7 +84,7 @@ export default function Cards(){
      <Preview large design={design} data={data} photo={photo} side={side} onReady={loaded}/>
     </div>
     <div className="paperForm">
-     <small>{design.type.toUpperCase()}　 /　 ₹{design.price}</small>
+     <small>{design.type.toUpperCase()}　 /　 {design.price?'₹'+design.price:'Free'}</small>
      <h2>{design.name}{design.suite?' · '+pages[side]:''}</h2>
      {design.suite&&<>
        <p>Select a page to edit or exclude it. Rename any ceremony to match your traditions. Names carry across the invitation. The cover uses the date and venue from the Wedding page.</p>
@@ -100,6 +96,7 @@ export default function Cards(){
      <div className="paperFields">{(design.suite?suiteFields[side].map(([key,label])=>[key,label,['date','time'].includes(key)?undefined:['first','second'].includes(key)?26:54]):fields).map(([key,label,max],i)=><label key={key} style={{gridColumn:!design.suite&&i>=2&&i<=5?'auto':'1/-1'}}>{label}<input type={max?'text':key} maxLength={max} value={(design.suite?current:data)[key]||''} onFocus={()=>{if(design.photo&&(!i||i>4))flip(1)}} onChange={e=>edit(key,e.target.value)}/></label>)}
      <label>Name style<select value={data.classic?'Classic':'Script'} onChange={e=>change({classic:e.target.value==='Classic'})}><option>Script</option><option>Classic</option></select></label>
      <label>Ink colour<input type="color" value={data.color||design.ink} onChange={e=>change({color:e.target.value})}/></label></div>
+     <p>{storageError?'Storage full. Changes are only in this tab.':'Text is saved in this browser. Reattach photos after refreshing.'} <button type="button" style={{textDecoration:'underline'}} onClick={()=>{if(confirm('Reset your saved card details and photo?')){set({...defaults,title:titles[design.type]});upload(null);flip(0)}}}>Reset draft</button></p>
      {notice}
      <div className="paperBar"><button disabled={!ready||busy} aria-pressed="true" onClick={()=>save(true)}>Download PDF{design.suite?' · '+count+' pages':design.photo?' · 2 pages':''}</button><button disabled={!ready||busy} onClick={()=>save(false)}>PNG · {design.suite?pages[side]:side?'Details':design.photo?'Cover':'Download'}</button></div>
      {busy&&<p role="status">Preparing your file…</p>}{error&&<p role="alert">{error}</p>}

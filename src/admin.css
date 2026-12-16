@@ -5,3 +5,7 @@
 .admin-sidebar{background:#063f42;border-right:4px double #dfb568}
 .admin-login h1,.admin-head h1,.admin-panel h2{color:#781536}
 .admin-shell .admin-primary,.admin-login .admin-primary{background:#851739;color:#fff5e3;border-radius:24px}
+.admin-toolbar{flex-wrap:wrap;gap:10px}
+.admin-toolbar input[type=search]{border:1px solid #dbcbbd;border-radius:9px;padding:11px;font:inherit;max-width:100%}
+.admin-table-wrap th button{background:none;border:0;text-transform:capitalize;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
+.admin-table-wrap td{max-width:360px;overflow-wrap:anywhere}

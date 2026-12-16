@@ -1,0 +1,8 @@
+.ssAnnouncement,.ssCardsShortcut{background:#064642;color:#ffebbc;padding:12px 5%;text-align:center;overflow-wrap:anywhere}
+.ssCardsShortcut{display:flex;align-items:center;justify-content:space-between;text-decoration:none;border-radius:12px;margin-bottom:16px}
+.app :focus-visible{outline:3px solid #c78e37;outline-offset:3px}
+.app .lake-copy h1,.app .product-info h3,.app .dash-card h2{overflow-wrap:anywhere}
+.app .product-info b{white-space:nowrap}
+.app .paperGrid button strong{font-size:min(6.3cqi,18px)}
+@container (max-width:275px){.app .paperGrid button strong{display:block;font-size:min(8cqi,17px)}.app .paperGrid button strong b{display:block;margin-top:5px}}
+@media(prefers-reduced-motion:reduce){.app *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

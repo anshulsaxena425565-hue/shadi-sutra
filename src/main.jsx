@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import AdminDashboard from './AdminDashboard.jsx'
+import {appwriteConfigured} from './lib/appwrite'
 import './styles.css'
 
 const root = ReactDOM.createRoot(document.getElementById('root'))
@@ -10,8 +10,10 @@ if (window.location.pathname.replace(/\/+$/, '').endsWith('/templates/gulabi-mah
   document.title = 'Ishani & Kabir · Gulabi Mahal | ShaadiSutra'
   import('./gulabi/Gulabi.jsx').then(({default:Gulabi})=>root.render(<Gulabi full/>))
 } else if (isAdminRoute) {
-  // Do not import the storefront bundle on the admin route.
-  root.render(<React.StrictMode><AdminDashboard /></React.StrictMode>)
+  document.title='Studio admin | ShaadiSutra'
+  const dashboard=appwriteConfigured?import('./AdminDashboard.jsx'):import('./Studio.jsx')
+  dashboard.then(({default:Dashboard})=>root.render(<React.StrictMode><Dashboard /></React.StrictMode>))
+    .catch(()=>root.render(<p>Unable to open the studio. <a href="/admin">Retry</a></p>))
 } else {
   Promise.all([
     import('react-router-dom'),
