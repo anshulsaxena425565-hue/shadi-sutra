@@ -20,7 +20,7 @@ export const sample={
  stay:'Rooms are reserved at The Leela Palace from 10 to 13 December. Please bring a photo ID.',
  arrival:'Our welcome desk at the hotel will share your boat transfer time for the island ceremony.',
  parking:'Please leave your car at the hotel and join the shuttle to the jetty.',
- story:'We met at a cousin’s wedding in Jaipur. Vihaan had forgotten the steps to the family dance. Aadhya knew them all.\n\nThree years later, on a boat crossing Lake Pichola, he asked her to dance again. This time, he had a ring.'
+ story:'We met in Jaipur, in the back row of a cousin’s sangeet rehearsal. Vihaan kept turning left. The rest of us were going right.\n\nThree years later, he proposed on Lake Pichola. That’s why we wanted to bring you all back to Udaipur.\n\nAnd yes, we’re doing that dance again.'
 }
 const pretty=d=>d?new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'Date to follow'
 const clock=t=>t?new Date('2000-01-01T'+t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true}):''
@@ -47,6 +47,17 @@ function Diya(){return <svg aria-hidden="true" className="ic-diya" viewBox="0 0 
  <path d="M17 53Q50 79 83 53" stroke="#fff2bd" strokeWidth="4" strokeDasharray="2 4" fill="none"/></svg>}
 function Petals(){return <div aria-hidden="true" className="ic-petals">{Array.from({length:26},(_,i)=><i key={i} style={{left:(i*39%100)+'%',animationDelay:(i%9)*.32+'s',animationDuration:(4+i%5*.55)+'s'}}/>)}</div>}
 function Flower(){return <div className="ic-flower" aria-hidden="true"><svg viewBox="0 0 100 56">{[-72,-47,-23,72,47,23,0].map(a=><path key={a} transform={'rotate('+a+' 50 48)'} d="M50 48 Q28 30 50 5 Q72 30 50 48" fill="#ebaaa2" stroke="#95612e" strokeWidth="1.5"/>)}</svg></div>}
+function Sprig(){
+ return <svg className="ic-sprig" viewBox="0 0 200 100" aria-hidden="true" fill="none" stroke="#996634" strokeWidth=".95">
+ {[1,-1].map(k=><g key={k} transform={'translate(100 91) scale('+k+' 1)'}>
+ <path d="M0 0Q-4-26 0-50M0-3C14-7 16-32 49-40M19-22Q31-24 38-18M1-4Q38-2 72-20"/>
+ <path fill="#59745d" d="M4-12Q-2-37 22-49Q15-37 17-32ZM35-7Q46-29 69-30Q54-24 51-13ZM10-5Q21 8 48-3L28-7ZM65-17Q72-34 94-29Q79-17 65-17Z"/>
+ <path stroke="#e5cd8c" d="M4-12L18-43M39-9L60-26M67-18L89-28"/>
+ {[...(k===1?[[0,-46,0,1]]:[]),[46,-39,52,.65],[37,-19,110,.4]].map(([x,y,r,z])=><g key={x} transform={'translate('+x+' '+y+') rotate('+r+') scale('+z+')'}>
+ <path fill="#a3374b" d="M0 0Q-20-4-20-31Q-9-27 0-36Q8-28 20-31Q20-4 0 0Z"/>
+ <path fill="#e19079" d="M0-2Q-17-14 0-34Q17-14 0-2Z"/><path fill="#c39847" d="M0 2L-19-10L-7-8L0-18L7-8L19-10Z"/>
+ </g>)}</g>)}</svg>
+}
 function Chhatri({variant=0}){
  return <svg className="ic-palace" viewBox="0 0 240 100" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round">
  <path d="M8 88H232M30 93H210M85 98H155M36 88V68H204V88"/>
@@ -108,10 +119,10 @@ function Quiz({events}){
  const qs=events.filter(e=>e.name&&(e.dress||e.time||e.venue)).slice(0,3)
  if(names.length<2||!qs.length)return null
  const q=qs[step]
- return <section className="ic-quiz"><small>THE WEDDING QUIZ</small><h2>Know our celebrations?</h2>
- {step<0?<button onClick={()=>next(0)}>Join the fun</button>:q?<><p>{q.dress?'Which event calls for '+q.dress+'?':'Which celebration is at '+[q.venue,clock(q.time)].filter(Boolean).join(' · ')+'?'}</p>
+ return <details className="ic-quiz"><summary>Play the wedding quiz</summary>
+ {step<0?<button onClick={()=>next(0)}>Start quiz</button>:q?<><p>{q.dress?'Which event calls for '+q.dress+'?':'Which celebration is at '+[q.venue,clock(q.time)].filter(Boolean).join(' · ')+'?'}</p>
  <div className="ic-actions">{names.map(n=><button key={n} disabled={!!choice} onClick={()=>{choose(n);if(q.name===n)set(score+1)}}>{n}</button>)}</div>
- {choice&&<><p role="status">{choice===q.name?'Correct!':'It’s '+q.name+'.'}</p><button onClick={()=>{choose('');next(step+1)}}>Continue →</button></>}</>:<><p>You got {score} of {qs.length} right.</p><button onClick={()=>{set(0);next(0)}}>Play again</button></>}</section>
+ {choice&&<><p role="status">{choice===q.name?'Correct!':'It’s '+q.name+'.'}</p><button onClick={()=>{choose('');next(step+1)}}>Continue →</button></>}</>:<><p>You got {score} of {qs.length} right.</p><button onClick={()=>{set(0);next(0)}}>Play again</button></>}</details>
 }
 export default function Ivory({data:d=sample,guest=false}){
  const [phase,show]=useState(0),[music,toggle]=useMusic(),[photo,view]=useState(0),[mode,setMode]=useState(''),[wish,write]=useState(''),[notice,tell]=useState('')
@@ -122,13 +133,12 @@ export default function Ivory({data:d=sample,guest=false}){
  const mobile=(d.rsvpMobile||'').replace(/\D/g,''),wa=mobile.length>=10?'https://wa.me/'+(mobile.length===10?'91':'')+mobile+'?text=':''
  const film=/^https:\/\/[^\s]+$/i.test(d.film||'')?d.film:''
  const demo=d===sample
- const notes=demo?[['May your home always have room for music, friends and one more plate at the table.','Nani'],['From rehearsing on the terrace to your first dance together. I’m saving the front row.','Diya'],['May the two of you find a reason to laugh together every day.','Papa']]:[]
  useEffect(()=>{
    if(phase!==2||!window.IntersectionObserver||matchMedia('(prefers-reduced-motion: reduce)').matches)return
    const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
      if(entry.isIntersecting){entry.target.classList.add('ic-arrived');observer.unobserve(entry.target)}
    }),{rootMargin:'0px 0px 20px 0px'})
-   root.current.querySelectorAll('.ic-couple>div,.ic-notes>*,.ic-eventCopy,.ic-story>*,section>h2,.ic-art').forEach(el=>observer.observe(el))
+   root.current.querySelectorAll('.ic-couple>div,.ic-eventCopy,.ic-story>*,section>h2,.ic-art').forEach(el=>observer.observe(el))
    return ()=>observer.disconnect()
  },[phase])
  useEffect(()=>{if(phase===1){const id=setTimeout(()=>show(2),matchMedia('(prefers-reduced-motion: reduce)').matches?0:3250);return()=>clearTimeout(id)}},[phase])
@@ -146,23 +156,21 @@ export default function Ivory({data:d=sample,guest=false}){
      {phase<2&&<><div aria-hidden="true" className="ic-doors"><div className="ic-threshold"><i/><i/></div></div>
      {phase===0?<button className="ic-open" aria-label="Click to open" onClick={()=>{show(1);if(!music)toggle()}}><span lang="hi">॥ शुभ विवाह ॥</span>Click to open</button>:<button className="ic-skip" onClick={()=>show(2)}>Skip opening</button>}</>}
      {phase>0&&<Petals/>}
-     {phase===2&&<><div className="ic-card"><div><div className="ic-seal" aria-hidden="true">{names[0][0]}<i>✧</i>{names[1][0]}</div><small>{d.welcome||'With our families'}</small><h1>{names[0]} <i>&amp;</i><br/>{names[1]}</h1><p>Join us{city?' in '+city.split(',')[0]:''} for the beginning of our life together.</p><b className="ic-inscription">{pretty(d.date)}</b></div><img src={gallery[0]||court} alt={gallery.length?pair:'The wedding courtyard'}/></div>
+     {phase===2&&<><div className="ic-card"><div><div className="ic-seal" aria-hidden="true">{names[0][0]}<i>✧</i>{names[1][0]}</div><small>{d.welcome||'With our families'}</small><h1>{names[0]} <i>&amp;</i><br/>{names[1]}</h1><p>{city}</p><b className="ic-inscription">{pretty(d.date)}</b></div><img src={gallery[0]||court} alt={gallery.length?pair:'The wedding courtyard'}/></div>
      <button className="ic-down" aria-label="Scroll to the family invitation" onClick={()=>family.current.scrollIntoView({block:'start'})}><ArrowDown/></button></>}
    </div>
    {phase>0&&<button className="ic-audio" onClick={toggle} aria-label={music?'Pause music':'Play music'}>{music?<Music2 size={18}/>:<VolumeX size={18}/>}</button>}
    {phase===2&&<>
    <section ref={family} className="ic-family"><Toran/><div lang="hi">॥ श्री गणेशाय नमः ॥</div>
     <div className="ic-couple">{names.map((name,i)=><React.Fragment key={i}>{i===1&&<em>with</em>}<div className="ic-scroll"><Flower/><h3>{name}</h3>{(i?d.groomFamily:d.brideFamily)&&<p><span>{i?'Son':'Daughter'} of</span>{i?d.groomFamily:d.brideFamily}</p>}</div></React.Fragment>)}</div>
-    <Flower/><h2>With the blessings of our families,<br/>we invite you to our wedding.</h2>
-    <div className="ic-wishes"><h2>Blessings for our new beginning</h2>
-    {notes.length>0&&<div className="ic-notes">{notes.map(([text,name])=><blockquote key={name}>{text}<cite>{name}</cite></blockquote>)}</div>}
-    <button onClick={()=>open('wish')}>Give your blessing</button></div>
+    <Flower/><h2>Together with our parents,<br/>we invite you to our wedding.</h2>
+    <button className="ic-write" onClick={()=>open('wish')}>Write a blessing</button>
    </section>
    <section className="ic-date"><Diya/><small>॥ शुभ विवाह ॥</small><h2>Save the date</h2><p>{pretty(d.date)}</p><Countdown date={d.date}/>{dates&&<a download="wedding.ics" href={dates.ics}><CalendarDays size={16}/>Save to calendar</a>}</section>
    {events.length>0&&<section className="ic-schedule"><Toran/><div className="ic-mantra" lang="hi">मंगल उत्सव</div><Flower/><h2>Event schedule</h2>{events.map((e,i)=><Occasion key={i} event={e} d={d} i={i}/>)}</section>}
-   <section className="ic-rsvp"><Diya/><h2>Will you join us?</h2><p>We’d love to celebrate with you.</p><button onClick={()=>guest?root.current.closest('.public-invite-page')?.querySelector('form')?.scrollIntoView({block:'center'}):open('reply')}>Respond to invitation</button></section>
+
    {venues.length>0&&<section className="ic-places"><Flower/><h2>Celebration venues</h2><div className="ic-palaces">{venues.map((v,i)=><div key={v}><Chhatri variant={i}/><h3>{v}</h3><p>{city}</p><a target="_blank" rel="noreferrer" href={maps(address(v,city))}><MapPin size={15}/>Directions</a></div>)}</div></section>}
-   {d.story&&<section className="ic-story"><img loading="lazy" src={gallery[1]||gallery[0]||court} alt=""/><div><small>THE TWO OF US</small><h2>Our story</h2><p>{d.story}</p></div></section>}
+   {d.story&&<section className="ic-story"><img loading="lazy" src={gallery[1]||gallery[0]||court} alt=""/><div><small>A LETTER FROM US</small><h2>Our story</h2><p>{d.story}</p><em>{pair}</em></div></section>}
    {gallery.length>0&&<section className="ic-album"><Flower/><h2>Memories</h2>
    <div className="ic-fan" onTouchStart={e=>{swipe.current=e.touches[0]}} onTouchEnd={e=>{
     if(!swipe.current||gallery.length<2)return
@@ -172,12 +180,13 @@ export default function Ivory({data:d=sample,guest=false}){
    }}>
    {gallery.length>1&&[-1,1].map(n=><button className="ic-side" key={n} aria-label={n<0?'View left photograph':'View right photograph'} onClick={()=>shift(n)}><img src={gallery[(photo+n+gallery.length)%gallery.length]} alt="" loading="lazy"/></button>)}
    <button key={photo} style={{'--turn':direction.current*10+'deg'}} className="ic-picture" onClick={()=>open('photo')} aria-label="Enlarge photograph"><img src={gallery[photo]} alt={'Memory '+(photo+1)}/></button></div>
-   {gallery.length>1&&<div className="ic-actions"><button aria-label="Previous photo" onClick={()=>shift(-1)}><ChevronLeft/></button><span aria-live="polite">{photo+1} / {gallery.length}</span><button aria-label="Next photo" onClick={()=>shift(1)}><ChevronRight/></button></div>}</section>}
+   {gallery.length>1&&<div className="ic-actions"><button aria-label="Previous photo" onClick={()=>shift(-1)}><ChevronLeft/></button><span aria-live="polite">{photo+1} / {gallery.length}</span><button aria-label="Next photo" onClick={()=>shift(1)}><ChevronRight/></button></div>}
+   {gallery.length>1&&<button className="ic-write" onClick={()=>{view(0);open('reel')}}><Play size={14}/>Play slideshow</button>}</section>}
+   {film&&<section><a href={film} target="_blank" rel="noreferrer"><Play size={15}/>Watch wedding film</a></section>}
    <Quiz events={events}/>
-   {(film||gallery.length>1)&&<section><h2>{film?'Wedding film':'Our wedding reel'}</h2>
-   {film?<a href={film} target="_blank" rel="noreferrer"><Play size={15}/>Watch film</a>:<button className="ic-film" style={{backgroundImage:'linear-gradient(#240d1866,#240d1866),url('+gallery.at(-1)+')'}} onClick={()=>{view(0);open('reel')}}><Play/>Play slideshow</button>}</section>}
-   <section className="ic-guest"><h2>Guest information</h2>{[['Getting there',d.arrival||place],['Parking',d.parking],['Where to stay',d.stay],['Who to contact',d.rsvpMobile]].map(([k,v])=>v&&<details key={k}><summary>{k}</summary><p>{v}</p></details>)}</section>
-   <footer className="ic-sign"><Chhatri/><p>With love,</p><h2>{pair}</h2><small>{pretty(d.date)}</small><p>{d.hashtag}</p><div className="ic-actions"><button onClick={share}><Share2 size={15}/>{guest||demo?'Share invitation':'Share details'}</button><button onClick={()=>{show(0);root.current.scrollIntoView()}}>Replay opening</button></div><p role="status">{notice}</p></footer>
+   <section className="ic-guest"><div><Sprig/><h2>For our guests</h2></div><div>{[['Getting there',d.arrival||place],['Parking',d.parking],['Where to stay',d.stay],['Who to contact',d.rsvpMobile]].map(([k,v])=>v&&<details key={k}><summary>{k}</summary><p>{v}</p></details>)}</div></section>
+   <section className="ic-rsvp"><div><small>{pretty(d.date)}</small><h2>Will you join us?</h2></div><button onClick={()=>guest?root.current.closest('.public-invite-page')?.querySelector('form')?.scrollIntoView({block:'center'}):open('reply')}>RSVP</button></section>
+   <footer className="ic-sign"><Sprig/><p>With love,</p><h2>{pair}</h2><small>{pretty(d.date)}</small><p>{d.hashtag}</p><div className="ic-actions"><button onClick={share}><Share2 size={15}/>{guest||demo?'Share invitation':'Share details'}</button><button onClick={()=>{show(0);root.current.scrollIntoView()}}>Replay opening</button></div><p role="status">{notice}</p></footer>
    </>}
    <dialog ref={dialog} onClose={()=>{setMode('');tell('')}} aria-label="Wedding invitation">
    <button className="ic-close" aria-label="Close" onClick={()=>dialog.current.close()}><X/></button>
