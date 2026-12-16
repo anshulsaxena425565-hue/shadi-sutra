@@ -40,3 +40,10 @@
   .paperGrid em{float:none;display:block}
 }
 @media(max-width:335px){.paperGrid{grid-template-columns:1fr}}
+.suitePages{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 auto 15px}
+.suitePages button{font-size:12px;padding:8px 0;border:1px solid #d6b592;border-radius:8px;background:#fffaf2}
+.suitePages button[aria-pressed=true]{background:#781638;color:white}
+.stationeryStudio .includePage{display:flex;gap:8px;align-items:center;margin:15px 0}
+.stationeryStudio .includePage input{width:18px;height:18px;margin:0}
+.paperView:has(.suitePages) canvas{max-width:min(100%,43vh)}
+@media(max-width:520px){.suitePages button{font-size:11px}}

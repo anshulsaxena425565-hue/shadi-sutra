@@ -1,3 +1,4 @@
+import {drawSuite,pages,frames} from './suite'
 const images=new Map()
 export function image(url){
   if(!images.has(url)){
@@ -30,6 +31,12 @@ export function paint(canvas,design,data,photo,side){
     c.fillRect(355,y,115,2)
     c.fillRect(530,y,115,2)
     line('❧',y,45,60,'serif','#ab752b')
+  }
+  if(design.suite){
+    const frame=frames[side]
+    const top=[290,422,405,360][frame],bottom=[890,930,966,912][frame]
+    const y=n=>top+(n-340)*(bottom-top)/680
+    return drawSuite({data,side,line:(v,n,size,...args)=>line(v,y(n),size*.88,...args),ornament:n=>ornament(y(n)),script,serif,sans})
   }
   const date=data.date?new Date(data.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):''
   const time=data.time?new Date('2000-01-01T'+data.time).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''
@@ -72,11 +79,14 @@ function encode(canvas,type){
 export async function download(design,data,photo,side,pdf){
   const canvas=document.createElement('canvas')
   canvas.width=1500;canvas.height=2250
+  if(design.suite&&!pdf)design={...design,art:await image(design.frames[frames[side]])}
   let file
   if(pdf){
     const {PDFDocument}=await import('pdf-lib')
     const doc=await PDFDocument.create()
-    for(const page of design.photo?[0,1]:[0]){
+    const order=design.suite?pages.map((_,i)=>i).filter(i=>!data.omitted.includes(i)):design.photo?[0,1]:[0]
+    for(const page of order){
+      if(design.suite)design={...design,art:await image(design.frames[frames[page]])}
       paint(canvas,design,data,photo,page)
       const jpg=await doc.embedJpg(await (await encode(canvas,'image/jpeg')).arrayBuffer())
       doc.addPage([360,540]).drawImage(jpg,{width:360,height:540})
@@ -88,7 +98,7 @@ export async function download(design,data,photo,side,pdf){
   }
   const a=document.createElement('a')
   a.href=URL.createObjectURL(file)
-  a.download=design.name+(pdf?'.pdf':side?'-details.png':'.png')
+  a.download=design.name+(pdf?'.pdf':design.suite?'-'+pages[side]+'.png':side?'-details.png':'.png')
   document.body.append(a);a.click();a.remove()
   setTimeout(()=>URL.revokeObjectURL(a.href),60000)
 }
