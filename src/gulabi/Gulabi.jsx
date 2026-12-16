@@ -1,6 +1,6 @@
 import React,{useRef,useState,useEffect} from 'react'
 import {ArrowDown,CalendarDays,MapPin,X,ChevronLeft,ChevronRight,Music2,VolumeX} from 'lucide-react'
-import {calendar} from './calendar.js'
+import {calendar,address} from './calendar.js'
 import './gulabi.css'
 import first from './moment0.webp'
 import second from './moment1.webp'
@@ -75,7 +75,7 @@ export default function Gulabi({data=sample,full=false,guest=false}){
   const start=useRef(null), top=useRef(null), album=useRef(null), journey=useRef(null)
   const {bride,groom,venue,city,events=[],gallery=[]}=data
   const names=[bride||'Bride',groom||'Groom']
-  const place=[venue,city].filter(Boolean).join(', ')
+  const place=address(venue,city)
   const dates=calendar(data.date,names.join(' & ')+' • Wedding',place)
   const phone=(data.rsvpMobile||'').replace(/\D/g,'')
   const number=phone.length===10?'91'+phone:phone
@@ -121,7 +121,7 @@ export default function Gulabi({data=sample,full=false,guest=false}){
           <small>✦ &nbsp; {String(i+1).padStart(2,'0')} &nbsp; ✦</small>
           <h3>{e.name||'Celebration'}</h3><p>{pretty(e.date||data.date)} {clock(e.time)}</p>
           <strong>{e.venue||venue}</strong>{e.dress&&<p>Dress · {e.dress}</p>}
-          {(e.venue||place)&&<a href={mapLink([e.venue||venue,city].filter(Boolean).join(', '))} target="_blank" rel="noreferrer"><MapPin size={15}/> Directions</a>}
+          {(e.venue||place)&&<a href={mapLink(address(e.venue||venue,city))} target="_blank" rel="noreferrer"><MapPin size={15}/> Directions</a>}
         </div>)}</div>
         {!events.length&&<p>Details to follow</p>}
       </div>

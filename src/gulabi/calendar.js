@@ -15,3 +15,14 @@ export function calendar(date,title,location){
     'LOCATION:'+escapeText(location),'END:VEVENT','END:VCALENDAR',''].join('\r\n')
   return {google,ics:'data:text/calendar;charset=utf-8,'+encodeURIComponent(body)}
 }
+
+export function address(venue,city){
+  const parts=[venue,city].filter(Boolean).flatMap(s=>s.split(',')).map(s=>s.trim()).filter(Boolean)
+  const seen=new Set()
+  return parts.filter(part=>{
+    const key=part.toLowerCase()
+    if(seen.has(key))return false
+    seen.add(key)
+    return true
+  }).join(', ')
+}
