@@ -5,7 +5,7 @@ import sample from '../gulabi/moment3.webp'
 import './cards.css'
 
 import {cardDesigns} from './designs'
-import {settings,catalogue,base} from '../lib/studio'
+import {settings,catalogue,base,weddingDetails} from '../lib/studio'
 const designs=catalogue(cardDesigns,import.meta.env.VITE_APPWRITE_PROJECT_ID?base:settings()).filter(d=>!d.hidden)
 const titles={'Full PDF':'The wedding of',Wedding:'The wedding of',Photo:'The wedding of',Mehndi:'Mehndi celebration',Haldi:'Haldi ceremony'}
 const defaults={...suiteDefaults,host:'Together with their families',first:'Aarav',second:'Ananya',date:'2027-02-19',time:'17:30',venue:'The Leela Palace',address:'Lake Pichola, Udaipur',note:'Join us with your blessings',zoom:1,x:.5,y:.5}
@@ -24,7 +24,17 @@ function Preview({design,data,photo,side=0,large=false,onReady}){
  },[design,data,photo,side])
  return error?<p>Artwork unavailable. Please refresh.</p>:<canvas aria-label={design.name+' invitation'} width={large?1000:500} height={large?1500:750} ref={ref}/>
 }
-export default function Cards(){
+export function StationeryShowcase(){
+ const featured=[...designs].sort((a,b)=>Number(b.suite)-Number(a.suite)).slice(0,3)
+ return <section className="ssShowcase"><div><small>THE STATIONERY COLLECTION</small>
+ <h2>From the first ritual<br/><em>to the last dance.</em></h2>
+ <p>Make a single card or bring every ceremony together in one wedding PDF. Personalise each page and download it to share.</p>
+ <a href="/cards">Explore PDF &amp; image cards　→</a></div>
+ <div className="ssFan">{featured.map(d=><a href={'/cards?design='+d.id} key={d.id} aria-label={'Personalise '+d.name}><Preview design={d} data={{...defaults,title:titles[d.type]}}/></a>)}</div></section>
+}
+export default function Cards({wedding}){
+ const selected=designs.find(d=>d.id===new URLSearchParams(location.search).get('design'))
+
  const [filter,select]=useState('All'),[design,choose]=useState(null),[side,flip]=useState(0)
  const [data,set]=useState(()=>{try{
  const saved=JSON.parse(localStorage.getItem('ss-card-v1'))
@@ -38,6 +48,16 @@ export default function Cards(){
    choose(d);flip(0);loaded(null);warn('')
    if(d&&(!data.title||Object.values(titles).includes(data.title)))change({title:titles[d.type]})
    window.scrollTo(0,0)
+ }
+ useEffect(()=>{
+   if(selected)open(selected)
+   const restore=()=>open(designs.find(d=>d.id===new URLSearchParams(location.search).get('design'))||null)
+   window.addEventListener('popstate',restore)
+   return ()=>window.removeEventListener('popstate',restore)
+ },[])
+ function navigate(d){
+   history.pushState({tab:'cards'},'',d?'/cards?design='+d.id:'/cards')
+   open(d)
  }
  async function pick(e){
    const file=e.target.files[0]
@@ -69,14 +89,14 @@ export default function Cards(){
    <p>Choose a design, add your details and download your invitation.</p>{notice}</header>
    <div className="paperBar">{['All','Full PDF','Wedding','Photo','Mehndi','Haldi'].map(t=><button key={t} aria-pressed={filter===t} onClick={()=>select(t)}>{t==='Mehndi'?'Mehendi':t}</button>)}</div>
    {!designs.some(d=>filter==='All'||filter===d.type||(['Wedding','Mehndi','Haldi'].includes(filter)&&d.suite))&&<p style={{textAlign:'center'}}>No cards in this category. Choose All to see available designs.</p>}
-   <div className="paperGrid">{designs.filter(d=>filter==='All'||filter===d.type||(['Wedding','Mehndi','Haldi'].includes(filter)&&d.suite)).map(d=><button key={d.id} onClick={()=>open(d)}>
+   <div className="paperGrid">{designs.filter(d=>filter==='All'||filter===d.type||(['Wedding','Mehndi','Haldi'].includes(filter)&&d.suite)).map(d=><button key={d.id} onClick={()=>navigate(d)}>
      <Preview design={d} data={{...defaults,title:titles[d.type]}}/>
      <strong>{d.name} <b>{d.price?'₹'+d.price:'Free'}</b></strong>
      <span>{d.suite?'Full PDF · '+pages.length+' pages':d.photo?'Photo · 2 pages':d.type==='Mehndi'?'Mehendi':d.type}　</span><em>Personalise →</em>
    </button>)}</div>
  </div>
  return <div className="stationeryStudio">
-   <button onClick={()=>open(null)}>← All card designs</button>
+   <button onClick={()=>navigate(null)}>← All card designs</button>
    <div className="paperEdit">
     <div className="paperView">
      {design.suite&&<div className="suitePages" aria-label="Invitation pages">{pages.map((name,i)=><button key={name} aria-pressed={side===i} data-skipped={data.omitted.includes(i)} onClick={()=>flip(i)}>{data.omitted.includes(i)?'−':i+1} {name}</button>)}</div>}
@@ -86,6 +106,11 @@ export default function Cards(){
     <div className="paperForm">
      <small>{design.type.toUpperCase()}　 /　 {design.price?'₹'+design.price:'Free'}</small>
      <h2>{design.name}{design.suite?' · '+pages[side]:''}</h2>
+     {wedding&&side===0&&<details className="ssImport"><summary>Use details from My Wedding</summary>
+       <p>{wedding.bride} &amp; {wedding.groom} · {wedding.date} · {wedding.venue}</p>
+       <p>Replace the names, wedding date and venue. Ceremony dates move by the same number of days. Check each ceremony’s venue, times and RSVP deadline before exporting.</p>
+       <button type="button" onClick={e=>{change(weddingDetails(data,wedding,weddingPage-2));e.currentTarget.closest('details').open=false}}>Apply wedding details</button>
+     </details>}
      {design.suite&&<>
        <p>Select a page to edit or exclude it. Rename any ceremony to match your traditions. Names carry across the invitation. The cover uses the date and venue from the Wedding page.</p>
        {event&&side!==weddingPage&&<label className="includePage"><input type="checkbox" checked={!data.omitted.includes(side)} onChange={e=>change({omitted:e.target.checked?data.omitted.filter(i=>i!==side):[...data.omitted,side]})}/> Include this ceremony in the PDF</label>}

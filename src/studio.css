@@ -30,3 +30,5 @@
 .deskTools input[type=search],.studioDesk .deskTools select{width:auto;max-width:100%}
 .studioDesk input{accent-color:#861c3e}
 @media(max-width:940px){.studioDesk{display:block}.studioDesk aside{padding:14px}.studioDesk nav{display:flex;overflow:auto;margin:10px 0}.studioDesk nav button{white-space:nowrap}.studioDesk aside>a{position:absolute;top:16px;right:10px}.deskStats{grid-template-columns:1fr 1fr}.deskLogo{font-size:21px}.studioDesk main{padding:20px 4%}.deskRow{grid-template-columns:64px minmax(0,1fr);gap:12px}.studioDesk section,.deskStats button{padding:14px}.deskInputs{display:block}}
+.studioDesk .deskLogo{font-size:22px;white-space:nowrap}
+@media(max-width:520px){.studioDesk .deskLogo{font-size:18px}.studioDesk aside>a{position:static;padding-left:0}.studioDesk .deskTools{gap:5px}.studioDesk .deskRow{grid-template-columns:minmax(0,1fr)}.deskRow img{width:75px}}

@@ -13,3 +13,11 @@ test('validates prices and prevents spreadsheet formulas',()=>{
  for(const price of [-1,1.5,'',1000001])assert.throws(()=>validate({...base,items:{one:{price}}},[list]))
  assert.equal(csv([['=1+1','a"b']]),'"\'=1+1","a""b"')
 })
+import {weddingDetails} from '../src/lib/studio.js'
+test('copying a draft preserves ritual spacing across month boundaries',()=>{
+ const original={events:[{date:'2027-02-18'},{date:'2027-02-19'}]}
+ const result=weddingDetails(original,{date:'2027-03-01',bride:'Sita',venue:'Palace'},1)
+ assert.equal(result.events[0].date,'2027-02-28')
+ assert.equal(result.events[1].venue,'Palace')
+ assert.equal(original.events[0].date,'2027-02-18')
+})

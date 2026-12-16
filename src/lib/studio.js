@@ -32,3 +32,16 @@ export function csv(rows){
    return '"'+s.replaceAll('"','""')+'"'
  }).join(',')).join('\r\n')
 }
+export function weddingDetails(data,wedding,weddingIndex){
+ const {bride,groom,date,venue,city}=wedding
+ const patch={first:bride||data.first,second:groom||data.second,venue:venue||data.venue,address:city||data.address,date:date||data.date}
+ if(!date)return patch
+ const day=86400000
+ const shift=(Date.parse(date)-Date.parse(data.events[weddingIndex].date))/day
+ patch.events=data.events.map((event,i)=>{
+   if(i===weddingIndex)return {...event,date,venue:patch.venue,address:patch.address}
+   const next=Date.parse(event.date)+shift*day
+   return Number.isFinite(next)?{...event,date:new Date(next).toISOString().slice(0,10)}:event
+ })
+ return patch
+}
