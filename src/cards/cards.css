@@ -47,3 +47,6 @@
 .stationeryStudio .includePage input{width:18px;height:18px;margin:0}
 .paperView:has(.suitePages) canvas{max-width:min(100%,43vh)}
 @media(max-width:520px){.suitePages button{font-size:11px}}
+.suitePages button[data-skipped=true]{text-decoration:line-through;text-decoration-thickness:1px}
+@media(min-width:761px){.paperView:has(.suitePages) canvas{max-width:min(100%,max(240px,calc((100vh - 315px)*.66)))}}
+@media(max-width:980px){.suitePages{grid-template-columns:repeat(3,minmax(0,1fr))}.suitePages button{padding:6px 0;font-size:11px}}

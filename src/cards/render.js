@@ -1,4 +1,4 @@
-import {drawSuite,pages,frames} from './suite'
+import {drawSuite,pages,frames,pdfPages} from './suite'
 const images=new Map()
 export function image(url){
   if(!images.has(url)){
@@ -34,9 +34,10 @@ export function paint(canvas,design,data,photo,side){
   }
   if(design.suite){
     const frame=frames[side]
-    const top=[290,422,405,360][frame],bottom=[890,930,966,912][frame]
+    const top=(design.lotus?[352,390,310,365]:[290,422,405,360])[frame]
+    const bottom=(design.lotus?[885,1050,855,965]:[890,930,966,912])[frame]
     const y=n=>top+(n-340)*(bottom-top)/680
-    return drawSuite({data,side,line:(v,n,size,...args)=>line(v,y(n),size*.88,...args),ornament:n=>ornament(y(n)),script,serif,sans})
+    return drawSuite({lotus:design.lotus,data,side,line:(v,n,size,...args)=>line(v,y(n),size*.88,...args),ornament:n=>ornament(y(n)),script,serif,sans})
   }
   const date=data.date?new Date(data.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):''
   const time=data.time?new Date('2000-01-01T'+data.time).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''
@@ -84,7 +85,7 @@ export async function download(design,data,photo,side,pdf){
   if(pdf){
     const {PDFDocument}=await import('pdf-lib')
     const doc=await PDFDocument.create()
-    const order=design.suite?pages.map((_,i)=>i).filter(i=>!data.omitted.includes(i)):design.photo?[0,1]:[0]
+    const order=design.suite?pdfPages(data.omitted):design.photo?[0,1]:[0]
     for(const page of order){
       if(design.suite)design={...design,art:await image(design.frames[frames[page]])}
       paint(canvas,design,data,photo,page)

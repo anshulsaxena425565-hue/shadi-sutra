@@ -1,4 +1,4 @@
-import {suiteDefaults,suiteFields,pages,frames} from './suite'
+import {suiteDefaults,suiteFields,pages,frames,isEvent,weddingPage} from './suite'
 import React,{useState,useRef,useEffect} from 'react'
 import {image,fonts,paint,download} from './render'
 import sample from '../gulabi/moment3.webp'
@@ -16,6 +16,7 @@ const designs=[
  ['f1','Haldi Dhoop','Haldi',99,'#783719',204,900,704]
 ].map(([id,name,type,price,ink,top,bottom,width])=>({id,name,type,price,ink,top,bottom,width,photo:type==='Photo',src:art['./'+id+'.webp']}))
 designs.unshift({id:'rajwada',name:'Rajwada',type:'Full PDF',price:499,ink:'#711933',suite:true,src:art['./r0.webp'],frames:[0,1,2,3].map(i=>art['./r'+i+'.webp'])})
+designs.unshift({id:'kamal',name:'Kamal Bagh',type:'Full PDF',price:499,ink:'#852949',suite:true,lotus:true,src:art['./k0.webp'],frames:[0,1,2,3].map(i=>art['./k'+i+'.webp'])})
 const titles={'Full PDF':'The wedding of',Wedding:'The wedding of',Photo:'The wedding of',Mehndi:'Mehndi celebration',Haldi:'Haldi ceremony'}
 const defaults={...suiteDefaults,host:'Together with their families',first:'Aarav',second:'Ananya',date:'2027-02-19',time:'17:30',venue:'The Leela Palace',address:'Lake Pichola, Udaipur',note:'Join us with your blessings',zoom:1,x:.5,y:.5}
 const fields=[['host','Opening line',46],['title','Occasion',34],['first','First name',26],['second','Second name (optional)',26],['date','Date'],['time','Time'],['venue','Venue',42],['address','Address',55],['note','Closing line',45]]
@@ -60,7 +61,7 @@ export default function Cards(){
    catch{warn('Download failed. Please try again.')}
    finally{wait(false)}
  }
- const event=side>=2&&side<=6
+ const event=isEvent(side)
  const current=event?data.events[side-2]:data
  const count=pages.length-data.omitted.length
  function edit(key,value){
@@ -71,18 +72,18 @@ export default function Cards(){
  if(!design)return <div className="stationeryStudio">
    <header><small>✦　 SHAADISUTRA STATIONERY　 ✦</small><h1>PDF &amp; Image Cards</h1>
    <p>Choose a design, add your details and download your invitation.</p>{notice}</header>
-   <div className="paperBar">{['All','Full PDF','Wedding','Photo','Mehndi','Haldi'].map(t=><button key={t} aria-pressed={filter===t} onClick={()=>select(t)}>{t}</button>)}</div>
-   <div className="paperGrid">{designs.filter(d=>filter==='All'||filter===d.type||(filter==='Wedding'&&d.suite)).map(d=><button key={d.id} onClick={()=>open(d)}>
+   <div className="paperBar">{['All','Full PDF','Wedding','Photo','Mehndi','Haldi'].map(t=><button key={t} aria-pressed={filter===t} onClick={()=>select(t)}>{t==='Mehndi'?'Mehendi':t}</button>)}</div>
+   <div className="paperGrid">{designs.filter(d=>filter==='All'||filter===d.type||(['Wedding','Mehndi','Haldi'].includes(filter)&&d.suite)).map(d=><button key={d.id} onClick={()=>open(d)}>
      <Preview design={d} data={{...defaults,title:titles[d.type]}}/>
      <strong>{d.name} <b>₹{d.price}</b></strong>
-     <span>{d.suite?'Full PDF · 8 pages':d.photo?'Photo · 2 pages':d.type}　</span><em>Personalise →</em>
+     <span>{d.suite?'Full PDF · '+pages.length+' pages':d.photo?'Photo · 2 pages':d.type==='Mehndi'?'Mehendi':d.type}　</span><em>Personalise →</em>
    </button>)}</div>
  </div>
  return <div className="stationeryStudio">
    <button onClick={()=>open(null)}>← All card designs</button>
    <div className="paperEdit">
     <div className="paperView">
-     {design.suite&&<div className="suitePages">{pages.map((name,i)=><button key={name} aria-pressed={side===i} onClick={()=>flip(i)}>{data.omitted.includes(i)?'−':i+1} {name}</button>)}</div>}
+     {design.suite&&<div className="suitePages" aria-label="Invitation pages">{pages.map((name,i)=><button key={name} aria-pressed={side===i} data-skipped={data.omitted.includes(i)} onClick={()=>flip(i)}>{data.omitted.includes(i)?'−':i+1} {name}</button>)}</div>}
      {design.photo&&<div className="paperBar">{['Cover','Details'].map((t,i)=><button key={t} aria-pressed={side===i} onClick={()=>flip(i)}>{t}</button>)}</div>}
      <Preview large design={design} data={data} photo={photo} side={side} onReady={loaded}/>
     </div>
@@ -90,8 +91,8 @@ export default function Cards(){
      <small>{design.type.toUpperCase()}　 /　 ₹{design.price}</small>
      <h2>{design.name}{design.suite?' · '+pages[side]:''}</h2>
      {design.suite&&<>
-       <p>Choose a page to edit. Names carry across the invitation. The cover uses the date and venue from the Wedding page.</p>
-       {event&&side!==5&&<label className="includePage"><input type="checkbox" checked={!data.omitted.includes(side)} onChange={e=>change({omitted:e.target.checked?data.omitted.filter(i=>i!==side):[...data.omitted,side]})}/> Include this ceremony in the PDF</label>}
+       <p>Select a page to edit or exclude it. Rename any ceremony to match your traditions. Names carry across the invitation. The cover uses the date and venue from the Wedding page.</p>
+       {event&&side!==weddingPage&&<label className="includePage"><input type="checkbox" checked={!data.omitted.includes(side)} onChange={e=>change({omitted:e.target.checked?data.omitted.filter(i=>i!==side):[...data.omitted,side]})}/> Include this ceremony in the PDF</label>}
      </>}
      {design.photo&&<><label>{photo?'Replace your photo':'Replace sample photo'}<input type="file" accept="image/png,image/jpeg,image/webp" onChange={pick}/></label>
      <p>Photos stay on your device. The visible photo is included in your export.</p>
