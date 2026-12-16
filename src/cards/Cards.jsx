@@ -59,7 +59,7 @@ export default function Cards(){
    finally{wait(false)}
  }
  const notice=<p className="paperNote">Preview mode · Sample prices shown. Downloads are free while checkout is offline.</p>
- if(!design)return <div className="paper">
+ if(!design)return <div className="stationeryStudio">
    <header><small>✦　 SHAADISUTRA STATIONERY　 ✦</small><h1>PDF &amp; Image Cards</h1>
    <p>Choose a design, add your details and download your invitation.</p>{notice}</header>
    <div className="paperBar">{['All','Wedding','Photo','Mehndi','Haldi'].map(t=><button key={t} aria-pressed={filter===t} onClick={()=>select(t)}>{t}</button>)}</div>
@@ -69,7 +69,7 @@ export default function Cards(){
      <span>{d.photo?'Photo · 2 pages':d.type}　</span><em>Personalise →</em>
    </button>)}</div>
  </div>
- return <div className="paper">
+ return <div className="stationeryStudio">
    <button onClick={()=>open(null)}>← All card designs</button>
    <div className="paperEdit">
     <div className="paperView">
