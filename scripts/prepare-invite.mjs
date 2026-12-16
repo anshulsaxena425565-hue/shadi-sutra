@@ -49,7 +49,7 @@ js=js
  .replace('}, Bareilly`','}${esc(customCity)}`')
  .replace('+ ", Bareilly"', '+ customCity')
  .replace('"6 December 2026"', 'displayDate')
- .replace('20261205/20261207','" + calendarDays + "')
+ .replace('&dates=20261205/20261207','&dates=" + calendarDays + "')
  .replace(/(\$\("#venues"\)\.innerHTML = )([\s\S]*?);/, '$1personal ? CONFIG.events.map(e=>vcard(e.name,e.venue,e.date+" · "+e.time)).join("") : $2;')
 if(!js.includes('const personal =')) throw Error('Invitation config not found')
 files['js/main.js']=js

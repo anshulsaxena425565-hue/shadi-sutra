@@ -5,13 +5,15 @@ if (personal) {
  const d=JSON.parse(personal)
  const fmt=(v,weekday=false)=>v?new Date(v+'T12:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric',...(weekday?{weekday:'long'}:{})}):'Date to follow'
  const clock=v=>v?new Date('2000-01-01T'+v).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):'Time to follow'
- const place=name=>({name:name||d.venue||'Venue to follow',address:d.city||'',maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([name||d.venue,d.city].filter(Boolean).join(', '))})
+ const city=(d.city||'').split(',').map(s=>s.trim()).filter(Boolean)
+ const remainder=name=>city.filter(c=>!(name||'').split(',').some(s=>s.trim().toLowerCase()===c.toLowerCase())).join(', ')
+ const place=name=>({name:name||d.venue||'Venue to follow',address:remainder(name||d.venue),maps:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent([name||d.venue,remainder(name||d.venue)].filter(Boolean).join(', '))})
  const events=d.events?.length?d.events:[{name:'Wedding',date:d.date,venue:d.venue,time:'19:00'}]
  const ceremony=events.find(e=>/wedding|vivah|phera/i.test(e.name))||events.at(-1)
  const date=d.date||ceremony.date
  const time=ceremony.time||'19:00'
  const names=[d.groom||'Groom',d.bride||'Bride']
- customCity=d.city?', '+d.city:''
+ customCity=remainder(d.venue)?', '+remainder(d.venue):''
  displayDate=fmt(date)
  if(date){
   const tomorrow=new Date(date+'T00:00:00Z')
@@ -20,7 +22,7 @@ if (personal) {
  } else document.querySelector('#calBtn').hidden=true
  const dateParts=(date||'----/--/--').split(/[-/]/).reverse()
  document.querySelectorAll('.cv-date span').forEach((el,i)=>el.textContent=dateParts[i]||'—')
- document.querySelector('.cv-place').textContent=[d.venue,d.city].filter(Boolean).join(' · ')
+ document.querySelector('.cv-place').textContent=[d.venue,remainder(d.venue)].filter(Boolean).join(' · ')
  document.querySelector('footer').textContent='Crafted with love · '+names.join(' & ')
  document.title=names.join(' & ')
  document.querySelector('.st-couple').alt=names.join(' & ')
