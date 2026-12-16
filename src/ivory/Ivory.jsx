@@ -14,6 +14,7 @@ export const sample={
  gallery:[portrait,mehendi,sangeet,wedding],
  events:[
  {name:'Mehendi',date:'2027-12-10',time:'15:30',venue:'The Leela Palace',dress:'Lime, saffron and sunshine'},
+ {name:'Haldi',date:'2027-12-11',time:'10:30',venue:'The Leela Palace',dress:'Marigold yellow and ivory'},
  {name:'Sangeet',date:'2027-12-11',time:'19:00',venue:'The Oberoi Udaivilas',dress:'Jewel tones and a little sparkle'},
  {name:'Pheras',date:'2027-12-12',time:'17:00',venue:'Jagmandir Island Palace',dress:'Traditional Indian finery'}],
  stay:'Rooms are reserved at The Leela Palace from 10 to 13 December. Please bring a photo ID.',
@@ -24,6 +25,27 @@ export const sample={
 const pretty=d=>d?new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):'Date to follow'
 const clock=t=>t?new Date('2000-01-01T'+t).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true}):''
 const maps=v=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v)
+const miniatures=import.meta.glob('./ritual*.webp',{eager:true,import:'default'})
+function artFor(name){
+ const index=[/meh[e]?ndi|henna|मेहंदी/i,/sangeet|dance|cocktail|संगीत/i,/phera|vivah|wedding|mandap|varmala|शादी|विवाह/i,/haldi|turmeric|हल्दी/i].findIndex(re=>re.test(name))
+ return miniatures['./ritual'+index+'.webp']||court
+}
+function Toran(){
+ return <div className="ic-toran" aria-hidden="true">{Array.from({length:10},(_,n)=>
+ <svg key={n} viewBox="0 0 160 112" fill="none">
+ <path d="M0 0Q80 109 160 0" stroke="#c68a28" strokeWidth="2"/>
+ <path d="M0 0Q80 91 160 0" stroke="#f4b84c" strokeWidth="8" strokeLinecap="round" strokeDasharray="1 10"/>
+ <path d="M0 0Q80 68 160 0" stroke="#9e3544" strokeWidth="9" strokeLinecap="round" strokeDasharray="2 10"/>
+ {[16,48,80,112,144].map(x=><g key={x} transform={'translate('+x+' '+(x*(160-x)*.0085)+')'}>
+ <path d="M0 0v12" stroke="#bc8743"/><circle cy="4" r="3" fill="#dcab61"/>
+ {x===80?<g className="ic-bell"><path d="M-11 31Q-7 28-7 20Q-6 12 0 12T7 20Q7 28 11 31Z" fill="#f3c771" stroke="#9c5b21"/><path d="M-10 28H10" stroke="#af6c2a"/><circle cy="33" r="3" fill="#a36425"/></g>:<path d="M0 8Q13 15 0 32Q-12 17 0 8" fill="#4c7556" stroke="#9b8038"/>}
+ </g>)}</svg>)}</div>
+}
+function Diya(){return <svg aria-hidden="true" className="ic-diya" viewBox="0 0 100 82">
+ <path className="ic-flame" d="M50 47Q30 39 53 5Q72 39 50 47" fill="#fbb847" stroke="#d07725"/><path d="M50 46Q40 40 51 25Q61 40 50 46" fill="#fff6a9"/>
+ <path d="M6 45Q50 57 94 45Q78 74 50 72Q22 74 6 45M39 72H61L70 77H30Z" fill="#d89548" stroke="#a4652b" strokeWidth="2"/>
+ <path d="M17 53Q50 79 83 53" stroke="#fff2bd" strokeWidth="4" strokeDasharray="2 4" fill="none"/></svg>}
+function Petals(){return <div aria-hidden="true" className="ic-petals">{Array.from({length:26},(_,i)=><i key={i} style={{left:(i*39%100)+'%',animationDelay:(i%9)*.32+'s',animationDuration:(4+i%5*.55)+'s'}}/>)}</div>}
 function Flower(){return <div className="ic-flower" aria-hidden="true"><svg viewBox="0 0 100 56">{[-72,-47,-23,72,47,23,0].map(a=><path key={a} transform={'rotate('+a+' 50 48)'} d="M50 48 Q28 30 50 5 Q72 30 50 48" fill="#ebaaa2" stroke="#95612e" strokeWidth="1.5"/>)}</svg></div>}
 function Frame(){return <svg className="ic-frame" viewBox="0 0 400 320" preserveAspectRatio="none" aria-hidden="true">
  {[1,.96].map(z=><path key={z} transform={'translate(200 160) scale('+z+') translate(-200 -160)'} d="M200 10 Q227 34 313 31 Q365 30 369 93 Q368 134 394 160 Q368 186 369 227 Q365 290 313 289 Q227 286 200 310 Q173 286 87 289 Q35 290 31 227 Q32 186 6 160 Q32 134 31 93 Q35 30 87 31 Q173 34 200 10Z" fill="none" stroke="#b2884e" strokeWidth={z===1?2:1}/>)}
@@ -67,10 +89,13 @@ function Occasion({event:e,d,i}){
    url.searchParams.set('dates',stamp(start)+'/'+stamp(+start+7200000));cal.google=url.href
  }
  return <div className="ic-event" style={{'--idx':i%3}}>
+   <div className="ic-art"><img loading="lazy" alt="" src={artFor(e.name)}/></div>
+   <div className="ic-eventCopy">
    <small>✦　{String(i+1).padStart(2,'0')}　✦</small><h3>{e.name}</h3>
    <b>{pretty(day)}　{clock(e.time)}</b><Flower/>
    <p>{place}</p>{e.dress&&<p><i>Dress code · {e.dress}</i></p>}
    <div className="ic-actions">{cal&&<a href={cal.google} target="_blank" rel="noreferrer"><CalendarDays size={15}/>Add to calendar</a>}{place&&<a href={maps(place)} target="_blank" rel="noreferrer"><MapPin size={15}/>Directions</a>}</div>
+   </div>
  </div>
 }
 function Quiz({events}){
@@ -94,7 +119,15 @@ export default function Ivory({data:d=sample,guest=false}){
  const film=/^https:\/\/[^\s]+$/i.test(d.film||'')?d.film:''
  const demo=d===sample
  const notes=demo?[['May your home always have room for music, friends and one more plate at the table.','Nani'],['From rehearsing on the terrace to your first dance together. I’m saving the front row.','Diya'],['May the two of you find a reason to laugh together every day.','Papa']]:[]
- useEffect(()=>{if(phase===1){const id=setTimeout(()=>show(2),2650);return()=>clearTimeout(id)}},[phase])
+ useEffect(()=>{
+   if(phase!==2||!window.IntersectionObserver||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+   const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+     if(entry.isIntersecting){entry.target.classList.add('ic-arrived');observer.unobserve(entry.target)}
+   }),{rootMargin:'0px 0px 20px 0px'})
+   root.current.querySelectorAll('.ic-couple>div,.ic-notes>*,.ic-eventCopy,.ic-story>*,section>h2,.ic-art').forEach(el=>observer.observe(el))
+   return ()=>observer.disconnect()
+ },[phase])
+ useEffect(()=>{if(phase===1){const id=setTimeout(()=>show(2),matchMedia('(prefers-reduced-motion: reduce)').matches?0:3250);return()=>clearTimeout(id)}},[phase])
  useEffect(()=>{if(mode==='reel'){const id=setInterval(()=>view(p=>(p+1)%gallery.length),3000);return()=>clearInterval(id)}},[mode,gallery.length])
  function open(m){tell('');setMode(m);dialog.current.showModal()}
  async function share(){
@@ -106,23 +139,24 @@ export default function Ivory({data:d=sample,guest=false}){
  return <article className="ivory" ref={root}>
    <div className={'ic-opening ic-stage'+phase}>
      <div className="ic-yard"/>
-     {phase<2&&<><div aria-hidden="true" className="ic-doors"><i/><i/></div>
-     {phase===0?<button className="ic-open" onClick={()=>{show(1);if(!music)toggle()}}>Click to open</button>:<button className="ic-skip" onClick={()=>show(2)}>Skip opening</button>}</>}
-     {phase===2&&<><div className="ic-card"><div><small>{d.welcome||'With our families'}</small><h1>{names[0]} <i>&amp;</i><br/>{names[1]}</h1><p>Join us{city?' in '+city.split(',')[0]:''} for the beginning of our life together.</p></div><img src={gallery[0]||court} alt={gallery.length?pair:'The wedding courtyard'}/></div>
+     {phase<2&&<><div aria-hidden="true" className="ic-doors"><div className="ic-threshold"><i/><i/></div></div>
+     {phase===0?<button className="ic-open" aria-label="Click to open" onClick={()=>{show(1);if(!music)toggle()}}><span lang="hi">॥ शुभ विवाह ॥</span>Click to open</button>:<button className="ic-skip" onClick={()=>show(2)}>Skip opening</button>}</>}
+     {phase>0&&<Petals/>}
+     {phase===2&&<><div className="ic-card"><div><div className="ic-seal" aria-hidden="true">{names[0][0]}<i>✧</i>{names[1][0]}</div><small>{d.welcome||'With our families'}</small><h1>{names[0]} <i>&amp;</i><br/>{names[1]}</h1><p>Join us{city?' in '+city.split(',')[0]:''} for the beginning of our life together.</p><b className="ic-inscription">{pretty(d.date)}</b></div><img src={gallery[0]||court} alt={gallery.length?pair:'The wedding courtyard'}/></div>
      <button className="ic-down" aria-label="Scroll to the family invitation" onClick={()=>family.current.scrollIntoView({block:'start'})}><ArrowDown/></button></>}
    </div>
    {phase>0&&<button className="ic-audio" onClick={toggle} aria-label={music?'Pause music':'Play music'}>{music?<Music2 size={18}/>:<VolumeX size={18}/>}</button>}
    {phase===2&&<>
-   <section ref={family} className="ic-family"><div lang="hi">॥ श्री गणेशाय नमः ॥</div>
+   <section ref={family} className="ic-family"><Toran/><div lang="hi">॥ श्री गणेशाय नमः ॥</div>
     <div className="ic-couple">{names.map((name,i)=><React.Fragment key={i}>{i===1&&<em>with</em>}<div><Frame/><h3>{name}</h3>{(i?d.groomFamily:d.brideFamily)&&<p>{i?'Son':'Daughter'} of<br/>{i?d.groomFamily:d.brideFamily}</p>}</div></React.Fragment>)}</div>
     <Flower/><h2>With the blessings of our families,<br/>we invite you to our wedding.</h2>
     <div className="ic-wishes"><h2>Blessings for our new beginning</h2>
     {notes.length>0&&<div className="ic-notes">{notes.map(([text,name])=><blockquote key={name}>{text}<cite>{name}</cite></blockquote>)}</div>}
     <button onClick={()=>open('wish')}>Give your blessing</button></div>
    </section>
-   <section className="ic-date"><small>॥ शुभ विवाह ॥</small><h2>Save the date</h2><p>{pretty(d.date)}</p><Countdown date={d.date}/>{dates&&<a download="wedding.ics" href={dates.ics}><CalendarDays size={16}/>Save to calendar</a>}</section>
-   {events.length>0&&<section className="ic-schedule"><Flower/><h2>Event schedule</h2>{events.map((e,i)=><Occasion key={i} event={e} d={d} i={i}/>)}</section>}
-   <section className="ic-rsvp"><h2>Will you join us?</h2><p>We’d love to celebrate with you.</p><button onClick={()=>guest?root.current.closest('.public-invite-page')?.querySelector('form')?.scrollIntoView({block:'center'}):open('reply')}>Respond to invitation</button></section>
+   <section className="ic-date"><Diya/><small>॥ शुभ विवाह ॥</small><h2>Save the date</h2><p>{pretty(d.date)}</p><Countdown date={d.date}/>{dates&&<a download="wedding.ics" href={dates.ics}><CalendarDays size={16}/>Save to calendar</a>}</section>
+   {events.length>0&&<section className="ic-schedule"><Toran/><div className="ic-mantra" lang="hi">मंगल उत्सव</div><Flower/><h2>Event schedule</h2>{events.map((e,i)=><Occasion key={i} event={e} d={d} i={i}/>)}</section>}
+   <section className="ic-rsvp"><Diya/><h2>Will you join us?</h2><p>We’d love to celebrate with you.</p><button onClick={()=>guest?root.current.closest('.public-invite-page')?.querySelector('form')?.scrollIntoView({block:'center'}):open('reply')}>Respond to invitation</button></section>
    {venues.length>0&&<section><Flower/><h2>Celebration venues</h2><div className="ic-notes">{venues.map(v=><div key={v}><h3>{v}</h3><p>{city}</p><a target="_blank" rel="noreferrer" href={maps(address(v,city))}><MapPin size={15}/>Directions</a></div>)}</div></section>}
    {d.story&&<section className="ic-story"><img loading="lazy" src={gallery[1]||gallery[0]||court} alt=""/><div><small>THE TWO OF US</small><h2>Our story</h2><p>{d.story}</p></div></section>}
    {gallery.length>0&&<section><Flower/><h2>Memories</h2><button className="ic-picture" onClick={()=>open('photo')} aria-label="Enlarge photograph"><img src={gallery[photo]} alt={'Memory '+(photo+1)}/></button>
@@ -131,7 +165,7 @@ export default function Ivory({data:d=sample,guest=false}){
    {(film||gallery.length>1)&&<section><h2>{film?'Wedding film':'Our wedding reel'}</h2>
    {film?<a href={film} target="_blank" rel="noreferrer"><Play size={15}/>Watch film</a>:<button className="ic-film" style={{backgroundImage:'linear-gradient(#240d1866,#240d1866),url('+gallery.at(-1)+')'}} onClick={()=>{view(0);open('reel')}}><Play/>Play slideshow</button>}</section>}
    <section className="ic-guest"><h2>Guest information</h2>{[['Getting there',d.arrival||place],['Parking',d.parking],['Where to stay',d.stay],['Who to contact',d.rsvpMobile]].map(([k,v])=>v&&<details key={k}><summary>{k}</summary><p>{v}</p></details>)}</section>
-   <footer><Flower/><h2>{pair}</h2><p>{d.hashtag}</p><div className="ic-actions"><button onClick={share}><Share2 size={15}/>{guest||demo?'Share invitation':'Share details'}</button><button onClick={()=>{show(0);root.current.scrollIntoView()}}>Replay opening</button></div><p role="status">{notice}</p></footer>
+   <footer><Diya/><div className="ic-mantra" lang="hi">॥ शुभम् भवतु ॥</div><Flower/><h2>{pair}</h2><p>{d.hashtag}</p><div className="ic-actions"><button onClick={share}><Share2 size={15}/>{guest||demo?'Share invitation':'Share details'}</button><button onClick={()=>{show(0);root.current.scrollIntoView()}}>Replay opening</button></div><p role="status">{notice}</p></footer>
    </>}
    <dialog ref={dialog} onClose={()=>{setMode('');tell('')}} aria-label="Wedding invitation">
    <button className="ic-close" aria-label="Close" onClick={()=>dialog.current.close()}><X/></button>

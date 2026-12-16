@@ -8,17 +8,21 @@
 .app .ivory .ic-opening{height:clamp(590px,83svh,900px)}
 .ivory .ic-yard,.ivory .ic-doors{position:absolute;inset:0}
 .ivory .ic-yard{background:linear-gradient(#37102028,#44132a50),url('./court.webp') center/cover}
-.ivory .ic-doors{display:flex;perspective:1100px;transform-origin:50% 60%}
-.ivory .ic-doors i{width:50%;background:url('./gate.webp') left center/200% 100% no-repeat;transform-origin:left center}
-.ivory .ic-doors i+i{background-position:right center;transform-origin:right center}
+.ivory .ic-doors{width:max(100cqw,150cqh);left:50%;transform:translateX(-50%);transform-origin:50% 54%}
+.ivory .ic-doors:before{content:"";position:absolute;inset:0;background:url('./gate.webp') center/100% 100%;clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,32.2% 27%,32.2% 84.5%,67.5% 84.5%,67.5% 27%,32.2% 27%,0 0)}
+.ivory .ic-threshold{position:absolute;inset:26.9% 32.4% 15.4% 32.1%;display:flex;perspective:1300px;overflow:hidden}
+.ivory .ic-threshold i{width:50%;background:url('./gate.webp') 39% 63.59%/563.38% 173.31% no-repeat;transform-origin:left center}
+.ivory .ic-threshold i+i{background-position:60.61% 63.59%;transform-origin:right center}
 .ivory .ic-open,.ivory .ic-skip,.ivory .ic-down{position:absolute;bottom:7%;z-index:2;background:#fff9eb;color:#512235;box-shadow:0 8px 32px #22091050;letter-spacing:.06em}
 .ivory .ic-open{padding:16px 36px;font:600 20px var(--display);outline:1px solid #ffe1a6;outline-offset:5px}
 .ivory .ic-down{padding:10px;bottom:3%}
-.ivory .ic-stage1 .ic-doors i{animation:ivOpen 2.5s cubic-bezier(.59,.03,.32,.98) forwards}
-.ivory .ic-stage1 .ic-doors i+i{--turn:92deg}
-.ivory .ic-stage1 .ic-yard{animation:ivApproach 2.65s both}
-@keyframes ivOpen{to{transform:rotateY(var(--turn,-92deg))}}
-@keyframes ivApproach{from{transform:scale(1.36);filter:brightness(.72)}}
+.ivory .ic-stage1 .ic-doors{animation:icThrough 3.25s ease-in-out both}
+.ivory .ic-stage1 .ic-doors i{animation:ivOpen 2s cubic-bezier(.52,.01,.32,1) forwards}
+@keyframes icThrough{0%,18%{transform:translateX(-50%)}85%{opacity:1}100%{transform:translateX(-50%) scale(3.3);opacity:0}}
+.ivory .ic-stage1 .ic-doors i+i{--turn:-94deg}
+.ivory .ic-stage1 .ic-yard{animation:ivApproach 3.25s both}
+@keyframes ivOpen{to{transform:rotateY(var(--turn,94deg))}}
+@keyframes ivApproach{from{transform:scale(.94);filter:brightness(.72)}}
 .ivory .ic-card{display:grid;grid-template-columns:58% 42%;position:relative;text-align:left;background:#fffcf5;width:min(80%,920px);border-radius:10px;overflow:hidden;box-shadow:0 25px 70px #2c0d2159;animation:ivRise 1s both}
 .ivory .ic-card>div{align-self:center;padding:10%}
 .ivory .ic-card img{width:100%;height:100%;min-height:0;aspect-ratio:3/4;object-fit:cover}
@@ -75,7 +79,7 @@
 .ivory dialog textarea{display:block;width:100%;margin:20px auto;min-height:120px;padding:14px;background:white;color:#421128;border:1px solid #bd9161}
 .ivory .ic-close{position:absolute;right:8px;top:8px;padding:10px}
 @keyframes ivRise{from{opacity:0;transform:translateY(32px)}to{opacity:1;transform:none}}
-@container (max-aspect-ratio: 3/2){.ic-opening .ic-doors{width:150cqh;left:calc(50% - 75cqh)}}
+
 @container(max-width:680px){
  .ivory .ic-card{width:86%;grid-template-columns:100%;text-align:center;max-height:78cqh;overflow:auto;display:flex;flex-direction:column}
  .ivory .ic-card>div{padding:22px 18px}
@@ -93,3 +97,63 @@
 @media(max-height:660px){.ivory .ic-event{position:relative;top:auto}}
 @media(prefers-reduced-motion:reduce){.ivory *{animation:none!important;transition:none!important}.ivory .ic-stage1 .ic-doors{display:none}}
 .app .preview-page .preview-shell:not(.narrow):has(.ivory){width:100%;max-width:1200px}
+
+.ivory .ic-open{flex-direction:column;gap:2px;font:500 12px 'DM Sans';text-transform:uppercase;letter-spacing:.16em;background:#58172b;color:#fff2ca;border:2px double #f6c67b;padding:14px 32px;animation:icHalo 2.6s ease-in-out infinite alternate}
+.ivory .ic-open span{font:22px 'Tiro Devanagari Hindi';letter-spacing:0}
+@keyframes icHalo{to{box-shadow:0 0 30px 6px #ffc576a6}}
+.ivory .ic-petals{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.ivory .ic-petals i{position:absolute;top:-25px;width:12px;height:17px;border-radius:80% 15% 80% 30%;background:linear-gradient(135deg,#f7aaaa,#b62750);animation:icFall 6s linear both}
+.ivory .ic-petals i:nth-child(3n){background:linear-gradient(135deg,#ffdf72,#ef8623);width:9px}
+@keyframes icFall{0%{transform:translate(0,-20px)}35%{transform:translate(-33px,38cqh) rotate(170deg) rotateY(125deg)}70%{transform:translate(28px,74cqh) rotate(365deg) rotateY(230deg);opacity:.85}100%{transform:translate(-15px,108cqh) rotate(480deg) rotateY(345deg);opacity:0}}
+.ivory .ic-card{background:#fff8e9;border:1px solid #e9bf7c;outline:1px solid #f8e2b1;outline-offset:6px;box-shadow:0 20px 60px #36122366;animation:ivRise 1.25s both}
+.ivory .ic-card>div{padding:9%;text-align:center}
+.ivory .ic-seal{background:#681d37;color:#ffe8b3;border:3px double #efca86;outline:1px solid #b48b47;display:inline-flex;align-items:center;justify-content:center;gap:4px;border-radius:50%;font:600 23px var(--display);width:72px;height:72px;margin-bottom:18px}
+.ivory .ic-seal i{font:12px serif}
+.ivory .ic-card small{display:block}
+.ivory .ic-inscription{display:inline-block;font:600 13px 'DM Sans';letter-spacing:.11em;text-transform:uppercase;color:#7b4b27;border-block:1px solid #c79c60;margin-top:12px;padding:10px 4px}
+.ivory .ic-card img{clip-path:ellipse(100% 115% at 100% 50%)}
+.ivory .ic-toran{position:absolute;top:0;left:50%;transform:translateX(-50%);width:max(100%,1150px);display:flex;pointer-events:none}
+.ivory .ic-toran svg{width:10%;overflow:visible}
+.ivory .ic-family,.ivory .ic-schedule{overflow-x:clip;padding-top:clamp(104px,10cqw,165px)}
+.ivory .ic-bell{transform-origin:0 10px;animation:icSwing 3.4s ease-in-out infinite alternate}
+.ivory .ic-toran svg:nth-child(even) .ic-bell{animation-delay:-2s}
+@keyframes icSwing{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+.ivory .ic-diya{display:block;width:76px;margin:0 auto 8px;overflow:visible}
+.ivory .ic-flame{transform-origin:50px 47px;animation:icFlicker 1.45s ease-in-out infinite alternate;filter:drop-shadow(0 0 7px #ffc744)}
+@keyframes icFlicker{0%{transform:scale(.92) rotate(5deg)}60%{transform:scale(1.09) rotate(-5deg)}100%{transform:scale(1) rotate(2deg)}}
+.ivory .ic-mantra{font:24px 'Tiro Devanagari Hindi';color:#99572b}
+.ivory footer .ic-mantra{color:#ffd88d}
+.ivory .ic-date,.ivory footer,.ivory .ic-rsvp{border-block:5px double #dca760}
+.ivory .ic-date{background:linear-gradient(#15342dd9,#073931df),url('./court.webp') center/cover}
+.ivory .ic-count>div{border:1px solid #e8c782;border-radius:60px 60px 5px 5px;padding:18px 5px 12px;width:clamp(58px,10cqw,115px);color:#ffe9b5;background:#042f29aa}
+.ivory .ic-count{gap:clamp(6px,1.5cqw,22px)}
+.ivory .ic-schedule{background:radial-gradient(ellipse at center,#fff6dd,#efdfc7)}
+.ivory .ic-event{display:grid;grid-template-columns:41% minmax(0,1fr);align-items:center;gap:4%;max-width:990px;padding:clamp(24px,3cqw,46px);width:97%;border:3px double #c8a260;transform:rotate(-1.25deg)}
+.ivory .ic-event:nth-of-type(even){transform:rotate(1.25deg)}
+.ivory .ic-eventCopy{padding:6px 0}
+.ivory .ic-art{border:3px double #b28a4d;outline:1px solid #ba884e;outline-offset:5px;overflow:hidden;border-radius:50% 50% 5px 5px / 38% 38% 5px 5px;box-shadow:0 8px 20px #81360f25}
+.ivory .ic-art img{width:100%;display:block;object-fit:cover;aspect-ratio:4/5}
+.ivory .ic-event h3,.app .ivory .ic-event h3{font:500 clamp(45px,6cqw,78px)/1.15 'Great Vibes',cursive;color:#762138;margin:18px 0 10px}
+.ivory .ic-event p,.app .ivory .ic-event p{font:600 22px/1.3 var(--display)}
+.ivory .ic-event a{padding:10px 15px}
+.ivory .ic-event a+a{color:#62263b;background:transparent}
+.ivory .ic-arrived{animation:ivRise .82s ease-out both}
+.ivory .ic-notes>*{border:3px double #d8ac70;background:linear-gradient(140deg,#fffdf7,#fff1d9);border-radius:38px 6px}
+.ivory .ic-story,.ivory .ic-quiz{border-block:4px double #bd9055}
+.ivory .ic-quiz{background:#163c34;color:#ffedcb}
+.ivory .ic-quiz button{color:#4c2434;background:#fff2d8}
+@container(max-width:800px){
+.ivory .ic-event{position:relative;top:auto;display:block;margin:48px auto;padding:32px 22px;width:100%}
+.ivory .ic-art{width:min(84%,325px);margin:0 auto 20px}
+.ivory .ic-art img{aspect-ratio:1}
+.ivory .ic-eventCopy{padding-top:20px}
+}
+@container(max-width:680px){
+.ivory .ic-card>div{padding:15px}
+.ivory .ic-card img{clip-path:none;min-height:19cqh;height:30cqh}
+.ivory .ic-seal{width:44px;height:44px;font-size:15px;gap:1px;margin-bottom:8px}
+.ivory .ic-inscription{font-size:11px;margin-top:0;padding:6px}
+.ivory .ic-card h1,.app .ivory .ic-card h1{font-size:clamp(31px,9cqw,45px)}
+.ivory .ic-couple em{margin:10px auto}
+}
+@media(prefers-reduced-motion:reduce){.ivory .ic-petals{display:none}}
