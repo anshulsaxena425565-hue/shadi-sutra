@@ -1,14 +1,14 @@
 import {useState,useEffect} from 'react'
-import {LayoutDashboard,PanelsTopLeft,Files,Settings2,Archive,ArrowUpRight,Check,Download} from 'lucide-react'
+import {LayoutDashboard,PanelsTopLeft,Files,Settings2,Archive,Users,CalendarDays,ShoppingBag,Mail,History,ArrowUpRight,Check,Download} from 'lucide-react'
 import {seedTemplates} from './collection'
 import {cardDesigns} from './cards/designs'
 import {key,settings,base,catalogue,validate,saveFile,csv} from './lib/studio'
 import './studio.css'
 
-const tabs=[['Overview',LayoutDashboard],['Websites',PanelsTopLeft],['PDF & image cards',Files],['Storefront',Settings2],['Backups',Archive]]
+const tabs=[['Overview',LayoutDashboard],['Websites',PanelsTopLeft],['PDF & image cards',Files],['Storefront',Settings2],['Backups',Archive],['Customers',Users],['Weddings',CalendarDays],['Orders',ShoppingBag],['RSVPs',Mail],['Activity',History]]
 const groups=[seedTemplates,cardDesigns]
-export default function Studio(){
- const [config,set]=useState(settings),[saved,commit]=useState(config)
+export default function Studio({data,user,refresh,logout,records}){
+ const [config,set]=useState(data.config),[saved,commit]=useState(config)
  const [tab,go]=useState(0),[search,find]=useState(''),[status,filter]=useState('All'),[message,say]=useState('')
  const lists=groups.map(g=>catalogue(g,config))
  const items=lists.flat()
@@ -23,8 +23,8 @@ export default function Studio(){
  function update(patch){set({...config,...patch});say('')}
  function change(id,patch){update({items:{...config.items,[id]:{...config.items[id],...patch}}})}
  function nav(n){go(n);find('');filter('All');say('');window.scrollTo(0,0)}
- function save(){
-   try{validate(config,groups);localStorage.setItem(key,JSON.stringify(config));commit(config);say('Saved in this browser. Open the storefront to review.')}
+ async function save(){
+   try{validate(config,groups);await refresh('/admin/config',{config,revision:data.revision});commit(config);say('Published to the live storefront.')}
    catch(e){say(e.message)}
  }
  async function restore(file){
@@ -57,16 +57,18 @@ export default function Studio(){
   <aside><div className="deskLogo">श्री　ShaadiSutra</div><small>STUDIO ADMIN</small>
    <nav>{tabs.map(([label,Icon],i)=><button key={label} aria-pressed={tab===i} onClick={()=>nav(i)}><Icon size={17}/>{label}</button>)}</nav>
    <a href="/" target="_blank" rel="noopener">View storefront <ArrowUpRight size={16}/></a>
-  </aside>
+  <p style={{overflowWrap:"anywhere"}}>{user.email}</p><button onClick={logout}>Sign out</button></aside>
   <main>
-   <header><div><small>SHAADISUTRA　 /　 LOCAL PREVIEW</small><h1>{tabs[tab][0]}</h1></div>
+   <header><div><small>SHAADISUTRA　 /　 LIVE STUDIO</small><h1>{tabs[tab][0]}</h1></div>
     <div>{dirty&&<button onClick={()=>{set(saved);say('Changes discarded.')}}>Discard</button>} <button className="deskSave" disabled={!dirty} onClick={save}><Check size={16}/> Save changes</button></div>
    </header>
-   <p role="status" className="deskNotice">{message|| (dirty?'Unsaved changes. ':'')+'Changes apply only to this browser. This preview has no access to live customer data.'}</p>
-   {tab===0&&<>
+   <p role="status" className="deskNotice">{message|| (dirty?'Unsaved changes. ':'')+'Changes go live across all devices when saved.'}</p>
+   {tab>=5&&records(tabs[tab][0].toLowerCase())}{tab===0&&<>
     <div className="deskStats">{stats.map(([title,n,dest])=><button key={title} onClick={()=>{nav(dest);if(title==='Free websites')filter('Free');if(title==='Full wedding suites')find('Full PDF')}}>{title}<strong>{n}</strong></button>)}</div>
     <section className="deskHero"><small>THE COLLECTION</small><h2>Curate your storefront</h2><p>Set prices, choose the first three featured websites and manage the designs couples can browse.</p><button onClick={()=>nav(1)}>Manage websites →</button> <button onClick={()=>nav(2)}>Manage cards →</button></section>
-    <section><h2>Connected services</h2><p>Customers, orders, wedding sites and guest responses require authenticated access. Connect Appwrite to open the live dashboard.</p></section>
+    <section><h2>Wedding desk</h2><div className="deskStats">{['customers','weddings','orders','rsvps'].map((k,i)=><button key={k} onClick={()=>nav(i+5)}>{tabs[i+5][0]}<strong>{data[k].length}</strong></button>)}</div>
+<p>{data.weddings.filter(w=>w.status==='published').length} live invitations · {data.rsvps.reduce((n,r)=>n+(r.attendance==='attending'?Number(r.guest_count):0),0)} guests attending · ₹{(data.orders.filter(o=>o.status==='paid').reduce((n,o)=>n+o.amount_paise,0)/100).toLocaleString('en-IN')} received</p>
+<p>Cashfree · {data.payments?'Connected':'Credentials pending'}　/　Appwrite · Connected</p></section><section><h2>Recent activity</h2>{data.activity.slice(0,6).map(x=><p key={x.$id}>{x.action} · {x.subject} · {new Date(x.$createdAt).toLocaleString('en-IN')}</p>)}{!data.activity.length&&<p>Published changes and moderation actions will appear here.</p>}</section>
    </>}
    {(tab===1||tab===2)&&<>
     <div className="deskTools"><input type="search" placeholder="Search designs" aria-label="Search designs" value={search} onChange={e=>find(e.target.value)}/>

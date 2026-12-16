@@ -1,3 +1,4 @@
+import {liveConfig} from '../lib/appwrite'
 import {suiteDefaults,suiteFields,pages,frames,isEvent,weddingPage} from './suite'
 import React,{useState,useRef,useEffect} from 'react'
 import {image,fonts,paint,download} from './render'
@@ -6,7 +7,7 @@ import './cards.css'
 
 import {cardDesigns} from './designs'
 import {settings,catalogue,base,weddingDetails} from '../lib/studio'
-const designs=catalogue(cardDesigns,import.meta.env.VITE_APPWRITE_PROJECT_ID?base:settings()).filter(d=>!d.hidden)
+const designs=catalogue(cardDesigns,{...base,...liveConfig}).filter(d=>!d.hidden)
 const titles={'Full PDF':'The wedding of',Wedding:'The wedding of',Photo:'The wedding of',Mehndi:'Mehndi celebration',Haldi:'Haldi ceremony'}
 const defaults={...suiteDefaults,host:'Together with their families',first:'Aarav',second:'Ananya',date:'2027-02-19',time:'17:30',venue:'The Leela Palace',address:'Lake Pichola, Udaipur',note:'Join us with your blessings',zoom:1,x:.5,y:.5}
 const fields=[['host','Opening line',46],['title','Occasion',34],['first','First name',26],['second','Second name (optional)',26],['date','Date'],['time','Time'],['venue','Venue',42],['address','Address',55],['note','Closing line',45]]

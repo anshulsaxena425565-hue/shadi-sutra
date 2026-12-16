@@ -1,0 +1,1 @@
+export default {"gulabi-mahal": 2999, "gulmohar": 2499, "noor": 2799, "muslim-original": 3299, "jaipur": 2999, "meenakshi": 2499, "laavan": 2699, "satrangi": 2299, "everafter": 2799, "sunehri": 3199, "viren-yukti": 2999, "shubh-vivaah": 2999}

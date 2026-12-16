@@ -1,6 +1,6 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import {appwriteConfigured} from './lib/appwrite'
+import {bootstrap} from './lib/appwrite'
 import './styles.css'
 
 const root = ReactDOM.createRoot(document.getElementById('root'))
@@ -14,14 +14,14 @@ if (window.location.pathname.replace(/\/+$/, '').endsWith('/templates/ivory-cour
   import('./gulabi/Gulabi.jsx').then(({default:Gulabi})=>root.render(<Gulabi full/>))
 } else if (isAdminRoute) {
   document.title='Studio admin | ShaadiSutra'
-  const dashboard=appwriteConfigured?import('./AdminDashboard.jsx'):import('./Studio.jsx')
+  const dashboard=import('./AdminDashboard.jsx')
   dashboard.then(({default:Dashboard})=>root.render(<React.StrictMode><Dashboard /></React.StrictMode>))
     .catch(()=>root.render(<p>Unable to open the studio. <a href="/admin">Retry</a></p>))
 } else {
-  Promise.all([
+  bootstrap().catch(()=>{}).then(()=>Promise.all([
     import('react-router-dom'),
     import('./App.jsx'),
-  ]).then(([router, app]) => {
+  ])).then(([router, app]) => {
     const BrowserRouter = router.BrowserRouter
     const App = app.default
     root.render(<React.StrictMode><BrowserRouter><App /></BrowserRouter></React.StrictMode>)
@@ -30,3 +30,4 @@ if (window.location.pathname.replace(/\/+$/, '').endsWith('/templates/ivory-cour
     root.render(<main style={{padding:24,fontFamily:'sans-serif'}}><h1>Website temporarily unavailable</h1><p>Please refresh the page in a moment.</p></main>)
   })
 }
+

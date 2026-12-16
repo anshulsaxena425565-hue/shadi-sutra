@@ -9,3 +9,17 @@
 .admin-toolbar input[type=search]{border:1px solid #dbcbbd;border-radius:9px;padding:11px;font:inherit;max-width:100%}
 .admin-table-wrap th button{background:none;border:0;text-transform:capitalize;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
 .admin-table-wrap td{max-width:360px;overflow-wrap:anywhere}
+.studioDesk aside{overflow:auto}
+.studioDesk .ss-ledger{min-width:0;padding:20px}
+.studioDesk .ss-ledger .admin-table-wrap{overflow:auto;max-width:100%}
+.ss-ledger table{width:100%;border-collapse:collapse;text-align:left}
+.ss-ledger td,.ss-ledger th{padding:12px;border-bottom:1px solid #e6d6c6;max-width:275px;overflow-wrap:anywhere;min-width:120px}
+.ss-ledger th button{padding:0;border:none;background:none;text-transform:capitalize}
+.ss-ledger td button{margin:3px;color:#731936;white-space:nowrap}
+.ss-ledger tbody tr:hover{background:#fff8ed}
+.ss-ledger .admin-toolbar{margin-block:16px;flex-wrap:wrap}
+.studioDesk .deskStats button{min-width:0}
+.studioDesk .deskStats strong{font-variant-numeric:tabular-nums}
+.admin-login form{max-width:min(420px,92vw)}
+.admin-login input{min-width:0}
+@media(max-width:780px){.studioDesk main{min-width:0}.studioDesk aside nav{display:flex;overflow:auto;white-space:nowrap}.studioDesk aside{height:auto;position:static}}
