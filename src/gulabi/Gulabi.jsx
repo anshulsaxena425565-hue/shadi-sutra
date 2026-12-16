@@ -23,6 +23,19 @@ const pretty=d=>d?new Date(d+'T12:00:00').toLocaleDateString('en-GB',{day:'numer
 const clock=t=>t?new Date('2000-01-01T'+t).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''
 const mapLink=v=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v)
 
+function Toran(){
+ return <div className="gm-toran" aria-hidden="true">{Array.from({length:12},(_,i)=>
+   <svg key={i} viewBox="0 0 160 100" fill="none">
+    <path d="M0 0 Q80 106 160 0" stroke="#e49f44" strokeWidth="2"/>
+    <path d="M0 0 Q80 92 160 0" stroke="#ffdd85" strokeDasharray="1 6" strokeLinecap="round" strokeWidth="4"/>
+    <path d="M0 0 Q80 70 160 0" stroke="#f59a23" strokeDasharray="1 10" strokeLinecap="round" strokeWidth="9"/>
+    {[0,40,80,120,160].map(x=><g key={x} transform={'translate('+x+' '+(x*(160-x)*.0083)+')'}>
+      <path d="M0 0v15" stroke="#f4ce76"/><circle cy="6" r="3" fill="#f9d78f"/>
+      <path d="M0 11Q9 16 0 28Q-9 16 0 11" fill="#f1bd5c" stroke="#ffecad"/>
+      <circle cy="18" r="3" fill="#ad2845"/>
+    </g>)}
+   </svg>)}</div>
+}
 function Lotus(){
   return <svg width="82" height="54" viewBox="0 0 100 64" aria-hidden="true">
     {[-70,-46,-23,70,46,23,0].map((a,i)=><path key={a} d="M50 57 Q25 35 50 3 Q75 35 50 57Z" transform={'rotate('+a+' 50 57)'} stroke="#ffe3a9" strokeWidth="1.5" fill={['#9e3151','#d44876','#ed83a0','#9e3151','#d44876','#ed83a0','#ffbfbd'][i]}/>)}
@@ -107,7 +120,7 @@ export default function Gulabi({data=sample,full=false,guest=false}){
       <button className="gm-skip" onClick={enter}>Skip intro</button>
     </div>:<>
       <div className="gm-letter">
-        <small>{data.welcome||'With love from our families'}</small>
+        <div className="gm-mantra" lang="hi">॥ श्री गणेशाय नमः ॥</div><small>{data.welcome||'With love from our families'}</small>
         <h1>{names[0]} <i>&</i> {names[1]}</h1>
         {data.brideFamily&&<p>Daughter of {data.brideFamily}</p>}
         {data.groomFamily&&<p>Son of {data.groomFamily}</p>}
@@ -116,13 +129,16 @@ export default function Gulabi({data=sample,full=false,guest=false}){
         <button className="gm-btn" onClick={()=>journey.current.scrollIntoView({block:'start'})}>Our celebrations <ArrowDown size={14}/></button>
       </div>
       <div className="gm-journey" ref={journey}>
-        <small>THE WEDDING DIARY</small><h2>Our celebrations</h2>
-        <div className="gm-row">{events.map((e,i)=><div className="gm-event" key={i}>
+        <Toran/>
+        <div className="gm-blessing" lang="hi">॥ मंगल उत्सव ॥</div>
+        <h2>Our celebrations</h2>
+        <div className="gm-divider" aria-hidden="true"><Lotus/></div>
+        <div className="gm-row">{events.map((e,i)=><section className="gm-event" key={i}><div className="gm-scroll">
           <small>✦ &nbsp; {String(i+1).padStart(2,'0')} &nbsp; ✦</small>
-          <h3>{e.name||'Celebration'}</h3><p>{pretty(e.date||data.date)} {clock(e.time)}</p>
-          <strong>{e.venue||venue}</strong>{e.dress&&<p>Dress · {e.dress}</p>}
-          {(e.venue||place)&&<a href={mapLink(address(e.venue||venue,city))} target="_blank" rel="noreferrer"><MapPin size={15}/> Directions</a>}
-        </div>)}</div>
+          <h3>{e.name||'Celebration'}</h3><div className="gm-when"><span>{pretty(e.date||data.date)}</span>{e.time&&<time dateTime={e.time}>{clock(e.time)}</time>}</div>
+          <strong>{e.venue||venue}</strong>{e.dress&&<p className="gm-attire"><span>Dress code</span>{e.dress}</p>}
+          {(e.venue||place)&&<a aria-label={'Directions to '+(e.venue||place)} href={mapLink(address(e.venue||venue,city))} target="_blank" rel="noreferrer"><MapPin size={15}/> Directions</a>}
+        </div></section>)}</div>
         {!events.length&&<p>Details to follow</p>}
       </div>
       {data.story&&<div className="gm-story"><small>HOW IT BEGAN</small><h2>Our story</h2><p>{data.story}</p><Lotus/></div>}
@@ -132,7 +148,7 @@ export default function Gulabi({data=sample,full=false,guest=false}){
           <img src={gallery[photo]} alt={'Memory '+(photo+1)}/>
           <div><button aria-label="Previous memory" onClick={()=>move(-1)}><ChevronLeft/></button>{photo+1} / {gallery.length}<button aria-label="Next memory" onClick={()=>move(1)}><ChevronRight/></button><button aria-label="Close gallery" onClick={()=>album.current.close()}><X/></button></div>
         </dialog></div>}
-      <div className="gm-guest"><small>FOR OUR GUESTS</small><h2>Before you arrive</h2>
+      <div className="gm-guest"><div className="gm-divider" aria-hidden="true"><Lotus/></div><small>FOR OUR GUESTS</small><h2>Before you arrive</h2>
         {place&&<a href={mapLink(place)} target="_blank" rel="noreferrer"><MapPin size={16}/>{place}</a>}
         {data.stay&&<p>{data.stay}</p>}
         {data.hashtag&&<strong>{data.hashtag}</strong>}
