@@ -23,3 +23,6 @@
 .admin-login form{max-width:min(420px,92vw)}
 .admin-login input{min-width:0}
 @media(max-width:780px){.studioDesk main{min-width:0}.studioDesk aside nav{display:flex;overflow:auto;white-space:nowrap}.studioDesk aside{height:auto;position:static}}
+.studioDesk .ss-source textarea{font:14px/1.5 monospace;max-height:380px}
+.studioDesk .ss-source iframe{margin-top:22px;border-radius:14px}
+.studioDesk aside{max-height:100vh}

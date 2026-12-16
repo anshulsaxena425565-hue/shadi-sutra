@@ -82,7 +82,8 @@ export default async function handler(req,res){
  if(route==='/admin/config'){
  const prev=await config()
  if(prev.$updatedAt!==b.revision)fail(409,'Another edit was saved. Reload before saving.')
- if(!b.config?.items||typeof b.config.items!=='object'||JSON.stringify(b.config).length>200000)fail(400,'Invalid settings.')
+ if(!b.config?.items||typeof b.config.items!=='object'||JSON.stringify(b.config).length>2800000)fail(400,'Invalid settings.')
+ if(!Array.isArray(b.config.custom||[])||(b.config.custom||[]).some(d=>!/^custom-[a-f0-9-]+$/.test(d.id)||!Array.isArray(d.variables)||typeof d.html!=='string'||!Array.isArray(d.tags)||!d.custom))fail(400,'Invalid custom design.')
  for(const item of Object.values(b.config.items))if(item.price!==undefined&&(!Number.isSafeInteger(item.price)||item.price<0||item.price>1000000))fail(400,'Invalid price.')
  await put('settings','storefront',{config:b.config},!prev.$id)
  action='Updated catalogue';subject='Storefront'
@@ -102,7 +103,7 @@ export default async function handler(req,res){
  if(route==='/mine'){
  if(!customer&&!admin)await put('customers',customerId,{owner_id:uid,email:user.email,name:user.name,status:'active'},true).catch(e=>{if(e.status!==409)throw e})
  const w=await get(wid)
- return send({project:w&&{...w,wedding_data:JSON.stringify(w.wedding)}})
+ return send({project:w&&{...w,wedding:undefined,wedding_data:JSON.stringify(w.wedding)}})
  }
  if(route==='/orders'||route==='/my-rsvps'){
  const rows=await list(route==='/orders'?'orders':'rsvps')
@@ -111,10 +112,10 @@ export default async function handler(req,res){
  post()
  const w=await get(wid)
  const tid=b.templateId||w?.template_id
- const item=(await config()).config.items[tid]
- if(!Object.hasOwn(prices,tid)||item?.hidden)fail(400,'Choose an available template.')
+ const settings=(await config()).config, item=settings.items[tid],custom=settings.custom?.find(t=>t.id===tid)
+ if((!Object.hasOwn(prices,tid)&&!custom)||item?.hidden)fail(400,'Choose an available template.')
  if(w?.status==='suspended')fail(403,'This invitation is suspended.')
- const amount=(item?.price??prices[tid])*100
+ const amount=(item?.price??prices[tid]??0)*100
  if(route==='/save'){
  const d=b.wedding
  if(!d||typeof d.bride!=='string'||typeof d.groom!=='string'||!Array.isArray(d.events)||JSON.stringify(d).length>3000000)fail(400,'Check the couple details and reduce photo size if needed.')
@@ -148,5 +149,5 @@ export default async function handler(req,res){
  return send({url:site+'/?invite='+wid})
  }
  fail(403,'Verified order required.')
- }catch(e){res.status(e.status||500).json({message:e.status?e.message:'Studio unavailable. Try again shortly.'})}
+ }catch(e){return res.status(e.status||500).json({message:e.status?e.message:'Studio unavailable. Try again shortly.'})}
 }

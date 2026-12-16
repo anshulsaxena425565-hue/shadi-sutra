@@ -65,9 +65,9 @@ export async function logoutAccount() {
 
 
 export async function listWeddingTemplates(){
- const {seedTemplates}=await import('../collection')
+ const {websites}=await import('../CustomDesign')
  const {catalogue}=await import('./studio')
- return catalogue(seedTemplates,(await callBackend('/catalog')).config).filter(t=>!t.hidden)
+ const {config}=await callBackend('/catalog');return catalogue(websites(config),config).filter(t=>!t.hidden)
 }
 export async function saveWeddingProject({wedding,template}){
  return (await adminRequest('/save',{method:'POST',data:{wedding,templateId:template.id}})).project

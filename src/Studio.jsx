@@ -1,3 +1,4 @@
+import Editor,{websites} from './CustomDesign'
 import {useState,useEffect} from 'react'
 import {LayoutDashboard,PanelsTopLeft,Files,Settings2,Archive,Users,CalendarDays,ShoppingBag,Mail,History,ArrowUpRight,Check,Download} from 'lucide-react'
 import {seedTemplates} from './collection'
@@ -5,11 +6,12 @@ import {cardDesigns} from './cards/designs'
 import {key,settings,base,catalogue,validate,saveFile,csv} from './lib/studio'
 import './studio.css'
 
-const tabs=[['Overview',LayoutDashboard],['Websites',PanelsTopLeft],['PDF & image cards',Files],['Storefront',Settings2],['Backups',Archive],['Customers',Users],['Weddings',CalendarDays],['Orders',ShoppingBag],['RSVPs',Mail],['Activity',History]]
-const groups=[seedTemplates,cardDesigns]
+const tabs=[['Overview',LayoutDashboard],['Websites',PanelsTopLeft],['PDF & image cards',Files],['Storefront',Settings2],['Backups',Archive],['Customers',Users],['Weddings',CalendarDays],['Orders',ShoppingBag],['RSVPs',Mail],['Activity',History],['Workshop',PanelsTopLeft]]
+
 export default function Studio({data,user,refresh,logout,records}){
  const [config,set]=useState(data.config),[saved,commit]=useState(config)
  const [tab,go]=useState(0),[search,find]=useState(''),[status,filter]=useState('All'),[message,say]=useState('')
+ const groups=[websites(config),cardDesigns]
  const lists=groups.map(g=>catalogue(g,config))
  const items=lists.flat()
  const rows=(lists[tab-1]||[]).filter(t=>[t.name,t.type,t.style,t.religion].join(' ').toLowerCase().includes(search.toLowerCase().trim())&&(status==='All'||(status==='Hidden'?t.hidden:status==='Free'?t.price===0:!t.hidden)))
@@ -30,15 +32,15 @@ export default function Studio({data,user,refresh,logout,records}){
  async function restore(file){
    if(!file)return
    try{
-    if(file.size>200000)throw Error()
+    if(file.size>3000000)throw Error()
     const data=JSON.parse(await file.text())
     if(data.version!==1)throw Error()
-    const copy={...base,items:{}}
+    const copy={...base,items:{},custom:data.config.custom||[]}
     for(const k of Object.keys(base).filter(k=>k!=='items')){
      if(typeof data.config[k]!=='string'||data.config[k].length>250)throw Error()
      copy[k]=data.config[k]
     }
-    for(const {id} of items){
+    for(const {id} of [...websites(copy),...cardDesigns]){
       const t=data.config.items[id]
       if(!t)continue
       const patch={}
@@ -49,7 +51,7 @@ export default function Studio({data,user,refresh,logout,records}){
       }
       copy.items[id]=patch
     }
-    validate(copy,groups);set(copy);say('Backup loaded. Review the changes and save to apply.')
+    validate(copy,[websites(copy),cardDesigns]);set(copy);say('Backup loaded. Review the changes and save to apply.')
    }catch{say('Choose a valid ShaadiSutra catalogue backup.')}
  }
  const stats=[['Visible websites',lists[0].filter(t=>!t.hidden).length,1],['Visible cards',lists[1].filter(t=>!t.hidden).length,2],['Full wedding suites',lists[1].filter(t=>t.suite&&!t.hidden).length,2],['Free websites',lists[0].filter(t=>t.price===0).length,1]]
@@ -63,7 +65,7 @@ export default function Studio({data,user,refresh,logout,records}){
     <div>{dirty&&<button onClick={()=>{set(saved);say('Changes discarded.')}}>Discard</button>} <button className="deskSave" disabled={!dirty} onClick={save}><Check size={16}/> Save changes</button></div>
    </header>
    <p role="status" className="deskNotice">{message|| (dirty?'Unsaved changes. ':'')+'Changes go live across all devices when saved.'}</p>
-   {tab>=5&&records(tabs[tab][0].toLowerCase())}{tab===0&&<>
+   {tab===10&&<Editor {...{config,update,say}}/>}{tab>=5&&tab<10&&records(tabs[tab][0].toLowerCase())}{tab===0&&<>
     <div className="deskStats">{stats.map(([title,n,dest])=><button key={title} onClick={()=>{nav(dest);if(title==='Free websites')filter('Free');if(title==='Full wedding suites')find('Full PDF')}}>{title}<strong>{n}</strong></button>)}</div>
     <section className="deskHero"><small>THE COLLECTION</small><h2>Curate your storefront</h2><p>Set prices, choose the first three featured websites and manage the designs couples can browse.</p><button onClick={()=>nav(1)}>Manage websites →</button> <button onClick={()=>nav(2)}>Manage cards →</button></section>
     <section><h2>Wedding desk</h2><div className="deskStats">{['customers','weddings','orders','rsvps'].map((k,i)=><button key={k} onClick={()=>nav(i+5)}>{tabs[i+5][0]}<strong>{data[k].length}</strong></button>)}</div>
@@ -94,7 +96,7 @@ export default function Studio({data,user,refresh,logout,records}){
    {tab===4&&<section><h2>Catalogue backup</h2><p>Includes storefront settings and design overrides. Wedding drafts and personal information are excluded.</p>
     <button onClick={()=>saveFile(JSON.stringify({version:1,config},null,2),'shaadisutra-studio.json','application/json')}>Download backup</button>
     <label>Restore from JSON<input type="file" accept=".json" onChange={e=>{restore(e.target.files[0]);e.target.value=''}}/></label>
-    <button onClick={()=>{set(base);say('Defaults loaded. Save to apply or discard to undo.')}}>Restore all defaults</button></section>}
+    <button onClick={()=>{set({...base,custom:config.custom||[],items:Object.fromEntries((config.custom||[]).map(t=>[t.id,{hidden:true}]))});say('Defaults loaded. Save to apply or discard to undo.')}}>Restore all defaults</button></section>}
   </main>
  </div>
 }
