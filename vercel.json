@@ -1,1 +1,1 @@
-{"rewrites":[{"source":"/admin","destination":"/index.html"}]}
+{"rewrites":[{"source":"/admin","destination":"/index.html"},{"source":"/templates/gulabi-mahal","destination":"/index.html"}]}
